@@ -1,0 +1,197 @@
+title: Dialogs and controls
+summary: Message boxes, file pickers, lists, dates, colors, table grids, a progress bar and printing, each one CALL away, in a window or on the console.
+keywords: dialog dialogs message box MessageBox SP-MESSAGE SP-INPUT SP-OPEN-FILE SP-SAVE-FILE SP-PICK-FOLDER SP-PICK-LIST SP-PICK-MANY SP-PICK-DATE SP-PICK-NUMBER SP-PICK-COLOR SP-PICK-FONT SP-NOTIFY SP-OPEN-DOCUMENT SP-SHOW-PICTURE SP-PROGRESS SP-PROGRESS-STEP SP-PROGRESS-END SP-EDIT-TEXT SP-EDIT-TABLE SP-VIEW-TABLE SP-PRINT-FILE SP-PRINT-PREVIEW SP-PAGE-SETUP C$SLEEP CBL_GC_NANOSLEEP SPDIALOG SP-RESULT SP-OK SP-YES SP-NO SP-CANCELLED SP-TOO-LONG SP-BAD-CALL open file save file folder list box combo box check list date picker calendar color font notification picture progress bar grid DataGridView print preview page setup sleep wait toolbox controls
+---
+<p>COBOL has no statements for a message box, a file picker or a list to choose from. SP
+COBOL has them as routines you <a href="call.html">CALL</a>, one CALL per dialog, with plain
+<code>PIC X</code> and numeric arguments. Each routine works everywhere a program runs:</p>
+<ul>
+<li>in a <b>Windows program</b> it is the real Windows dialog, in front of the program's
+window;</li>
+<li>on the <b>DOS-style console screen</b> it is a text version, drawn in a box on the same
+80x25 screen and put away afterwards;</li>
+<li>with <b>no screen at all</b> (output sent to a file) the question is printed and the
+answer read from standard input.</li>
+</ul>
+<p>So a program that uses them still builds for the console. These are SP COBOL routines;
+GnuCOBOL doesn't have them. For forms that stay open with controls on them, see
+<a href="windows-forms.html">Windows forms</a>.</p>
+
+<h2>Syntax</h2>
+<pre class="syntax">Format 1: in WORKING-STORAGE
+COPY SPDIALOG.
+
+Format 2: show a dialog
+CALL "routine-name" USING argument-1 [ argument-2 ] ...
+    [ RETURNING SP-RESULT ]</pre>
+
+<h2>What it does</h2>
+
+<h3>The answer</h3>
+<p>Every routine sets RETURN-CODE. <code>RETURNING SP-RESULT</code> copies it into the
+SPDIALOG copybook's field, which has a plain-English 88-level for each answer:</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Code</th><th>88-level</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td>0</td><td><code>SP-OK</code>, <code>SP-YES</code></td><td>OK or Yes; a file, folder or entry was chosen</td></tr>
+<tr><td>1</td><td><code>SP-NO</code></td><td>No</td></tr>
+<tr><td>2</td><td><code>SP-CANCELLED</code></td><td>Cancel or Esc, or the dialog was closed</td></tr>
+<tr><td>3</td><td><code>SP-TOO-LONG</code></td><td>the answer didn't fit the field; the field holds the start of it</td></tr>
+<tr><td>9</td><td><code>SP-BAD-CALL</code></td><td>an argument is missing or the wrong kind; a message says which</td></tr>
+</tbody></table></div>
+<p>The copybook also names the button and icon choices of SP-MESSAGE:
+<code>SP-OK-ONLY</code>, <code>SP-OK-CANCEL</code>, <code>SP-YES-NO</code>,
+<code>SP-YES-NO-CANCEL</code>, and <code>SP-INFO</code>, <code>SP-WARNING</code>,
+<code>SP-ERROR</code>, <code>SP-QUESTION</code>. Literals work too:
+<code>CALL "SP-MESSAGE" USING "Done." "Payroll" "OK" "INFO"</code>. (<code>SP-OK</code> the
+answer and <code>SP-OK-ONLY</code> the button choice are different names on purpose.)</p>
+
+<h3>Arguments</h3>
+<p>Arguments in [brackets] in the tables below may be left off from the end. Text arguments
+lose their trailing spaces; answers are written back padded with spaces. A field that
+receives an answer goes in with its current value, which the dialog starts from: the name
+already typed, the date already set, the entry already picked.</p>
+<p>A <b>table</b> is passed as its first entry and a count: <code>CITY (1) 20</code>. The
+routine reads the entries' size, and for the table grids each field's name and PICTURE,
+from the program's own data description, so nothing is declared twice.</p>
+
+<h3>Messages and questions</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>CALL</th><th>USING</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>SP-MESSAGE</code></td><td>text [title] [buttons] [icon]</td><td>A message box. The answer says which button was pressed.</td></tr>
+<tr><td><code>SP-INPUT</code></td><td>prompt answer-field [title]</td><td>One line of text. A numeric field is checked through its PICTURE, like a screen field.</td></tr>
+<tr><td><code>SP-NOTIFY</code></td><td>text [title]</td><td>A notification that doesn't stop the program (on the console, a line at the bottom).</td></tr>
+</tbody></table></div>
+
+<h3>Files and folders</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>CALL</th><th>USING</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>SP-OPEN-FILE</code></td><td>file-name-field [filter] [title]</td><td>Choose a file that exists; the field gets its full path. A filter looks like <code>"Text files|*.txt|All files|*.*"</code>.</td></tr>
+<tr><td><code>SP-SAVE-FILE</code></td><td>file-name-field [filter] [title]</td><td>Choose a name to save as; asks before replacing a file.</td></tr>
+<tr><td><code>SP-PICK-FOLDER</code></td><td>folder-field [title]</td><td>Choose a folder.</td></tr>
+<tr><td><code>SP-OPEN-DOCUMENT</code></td><td>file-or-address</td><td>Opens a file with its usual program, or a web address in the browser. 2 if nothing can open it.</td></tr>
+<tr><td><code>SP-SHOW-PICTURE</code></td><td>file [title]</td><td>Shows a picture (on the console, its name and size in pixels).</td></tr>
+</tbody></table></div>
+<p>Put a chosen file name in a field and use it with <code>ASSIGN TO DYNAMIC field</code>
+(see <a href="files.html">Files</a>).</p>
+
+<h3>Choosing</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>CALL</th><th>USING</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>SP-PICK-LIST</code></td><td>first-entry count choice [title]</td><td>Choose one entry of a table. <code>choice</code> is a number: going in, the entry to start on; coming out, the one picked (1 is the first).</td></tr>
+<tr><td><code>SP-PICK-MANY</code></td><td>first-entry count first-flag [title]</td><td>Tick any number of entries. The flags are a <code>PIC X</code> table, one per entry, <code>Y</code> where ticked.</td></tr>
+<tr><td><code>SP-PICK-DATE</code></td><td>date-field [title]</td><td>A date, <code>PIC 9(8)</code> YYYYMMDD as FUNCTION CURRENT-DATE gives it. Starts on the field's date, or today.</td></tr>
+<tr><td><code>SP-PICK-NUMBER</code></td><td>prompt number-field minimum maximum [title]</td><td>A number between minimum and maximum; the field's PICTURE sets the decimals.</td></tr>
+<tr><td><code>SP-PICK-COLOR</code></td><td>color-number [red green blue] [title]</td><td><code>color-number</code> (PIC 9) gets the COBOL color 0-7 nearest the choice, as used by FOREGROUND-COLOR; red, green and blue (PIC 999) get the exact color.</td></tr>
+<tr><td><code>SP-PICK-FONT</code></td><td>name-field size-field [title]</td><td>A font's name and its size in points (PIC 99V9 or similar).</td></tr>
+</tbody></table></div>
+
+<h3>Text and tables</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>CALL</th><th>USING</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>SP-EDIT-TEXT</code></td><td>first-line count [title] [read-only]</td><td>Several lines of text, from a table of lines (<code>PIC X(n) OCCURS m</code>). <code>"Y"</code> in read-only only shows it.</td></tr>
+<tr><td><code>SP-EDIT-TABLE</code></td><td>first-entry count [title]</td><td>A grid: a row per entry, a column per field, headed with the COBOL names. Numbers are checked through their PICTURE. Cancel leaves the table as it was.</td></tr>
+<tr><td><code>SP-VIEW-TABLE</code></td><td>first-entry count [title]</td><td>The same grid, read only.</td></tr>
+</tbody></table></div>
+
+<h3>A progress bar</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>CALL</th><th>USING</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>SP-PROGRESS</code></td><td>text current maximum [title]</td><td>Opens a progress box over the program. In Windows it has a Cancel button.</td></tr>
+<tr><td><code>SP-PROGRESS-STEP</code></td><td>current [text]</td><td>Moves the bar. Returns 2 once the user has pressed Cancel, so the program can stop.</td></tr>
+<tr><td><code>SP-PROGRESS-END</code></td><td></td><td>Closes the box.</td></tr>
+</tbody></table></div>
+<p>This is the progress bar that pops up. One that sits on a form is a control there (see
+<a href="windows-forms.html">Windows forms</a>).</p>
+
+<h3>Printing</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>CALL</th><th>USING</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>SP-PRINT-FILE</code></td><td>file [title]</td><td>Choose a printer, then print a text file (a report written with WRITE or the <a href="report-writer.html">Report Writer</a>) in a fixed-width font. A form feed starts a new page.</td></tr>
+<tr><td><code>SP-PRINT-PREVIEW</code></td><td>file [title]</td><td>Shows the pages as they will print, with a Print button.</td></tr>
+<tr><td><code>SP-PAGE-SETUP</code></td><td></td><td>Margins and paper, kept for the next SP-PRINT-FILE.</td></tr>
+</tbody></table></div>
+
+<h3>Waiting</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>CALL</th><th>USING</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>C$SLEEP</code></td><td>seconds</td><td>Waits that many seconds. GnuCOBOL's own routine.</td></tr>
+<tr><td><code>CBL_GC_NANOSLEEP</code></td><td>nanoseconds</td><td>Waits that many nanoseconds. GnuCOBOL's own routine.</td></tr>
+</tbody></table></div>
+
+<h3>Every toolbox control</h3>
+<p>Each control in Visual Studio's Windows Forms toolbox has a way in from COBOL:</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Control</th><th>From COBOL</th></tr></thead>
+<tbody>
+<tr><td>Label, TextBox, MaskedTextBox, CheckBox, Button, StatusStrip</td><td><a href="screen-section.html">SCREEN SECTION</a> (literals, input fields, edited pictures, function keys, line 25), or a <a href="windows-forms.html">Windows form</a></td></tr>
+<tr><td>MessageBox, OpenFileDialog, SaveFileDialog, FolderBrowserDialog</td><td>SP-MESSAGE, SP-OPEN-FILE, SP-SAVE-FILE, SP-PICK-FOLDER</td></tr>
+<tr><td>ListBox, ComboBox, RadioButton, DomainUpDown, TreeView, ContextMenuStrip</td><td>SP-PICK-LIST (a tree as indented entries)</td></tr>
+<tr><td>CheckedListBox</td><td>SP-PICK-MANY</td></tr>
+<tr><td>DateTimePicker, MonthCalendar</td><td>SP-PICK-DATE</td></tr>
+<tr><td>NumericUpDown, TrackBar</td><td>SP-PICK-NUMBER</td></tr>
+<tr><td>ColorDialog, FontDialog</td><td>SP-PICK-COLOR, SP-PICK-FONT</td></tr>
+<tr><td>RichTextBox, multi-line TextBox</td><td>SP-EDIT-TEXT (plain text)</td></tr>
+<tr><td>DataGridView, ListView</td><td>SP-EDIT-TABLE, SP-VIEW-TABLE</td></tr>
+<tr><td>ProgressBar</td><td>SP-PROGRESS, or on a form</td></tr>
+<tr><td>PictureBox</td><td>SP-SHOW-PICTURE</td></tr>
+<tr><td>LinkLabel, WebBrowser, HelpProvider</td><td>SP-OPEN-DOCUMENT</td></tr>
+<tr><td>NotifyIcon</td><td>SP-NOTIFY</td></tr>
+<tr><td>PrintDialog, PrintDocument, PrintPreviewDialog, PageSetupDialog</td><td>SP-PRINT-FILE, SP-PRINT-PREVIEW, SP-PAGE-SETUP</td></tr>
+<tr><td>Timer</td><td>C$SLEEP, CBL_GC_NANOSLEEP</td></tr>
+<tr><td>Panel, GroupBox, TabControl, MenuStrip</td><td>on a <a href="windows-forms.html">Windows form</a> only: they arrange or belong to a window</td></tr>
+<tr><td>ToolTip, ToolStrip, FlowLayoutPanel, TableLayoutPanel, SplitContainer, BackgroundWorker, data binding (DataSet, BindingSource)</td><td>not reachable from COBOL. A designed form can still have a ToolTip or ToolStrip
+set up in the designer; the program just can't change it.</td></tr>
+</tbody></table></div>
+
+<h2>Examples</h2>
+<p>These run on the console with keys from a script. The boxes show the screen at each
+answer; the lines under a box say which key ended it (<code>[key 0]</code> is Enter) and any
+message or beep. A Windows build of the same program shows the Windows dialogs instead.</p>
+
+<h3>A question and a Yes / No / Cancel message</h3>
+<!-- example DIALOG1 -->
+<p>The keys were "GRACE" Enter, then N and Enter. SP-INPUT returned 0 (SP-OK) with the name
+in WS-NAME. The message box starts on Y, its first button; typing N picked No, so SP-NO was
+true.</p>
+
+<h3>A list, a date and a number</h3>
+<!-- example DIALOG2 -->
+<p>The keys were "3" Enter, "20261225" Enter, "12" Enter, "7" Enter. The list started on
+entry 2 because WS-PICK held 2; the answer, 3, came back in WS-PICK. The calendar marks the
+date in the field (the star before 28); the date is typed. 12 is outside 1 to 10, so it was
+refused with a beep and a message, and 7 was taken.</p>
+
+<h3>Editing a table, then a progress bar</h3>
+<!-- example DIALOG3 -->
+<p>The keys were Tab, "25.5", Tab, Tab, Tab, "KATHERINE", Tab, "40", Enter. The grid's
+columns are the entry's fields, headed with their COBOL names, and the numbers show and are
+checked through PIC 9(3)V99. Tab moves along a row, then to the next row. The progress box
+that follows isn't in the boxes above, because it asks nothing: it opens, moves to 3 of 3
+and closes.</p>
+
+<h2>SP COBOL notes</h2>
+<p>On the console everything is typed: list entries by their number, dates as YYYYMMDD,
+colors as one of the eight COBOL colors, a file name rather than chosen from a list. The
+console progress bar has no Cancel button. SP-PRINT-FILE asks, then prints on Windows'
+default printer; SP-PRINT-PREVIEW and SP-PAGE-SETUP need the Windows version. A typed answer
+on the console is at most 72 characters, the width of the box.</p>
+<p>The routines are found after the program's own programs, so a program that has an
+<code>SP-MESSAGE</code> of its own keeps calling it.</p>
+<p>Under GnuCOBOL, a CALL to these routines fails with "module not found" (except C$SLEEP and
+CBL_GC_NANOSLEEP, which are GnuCOBOL's).</p>
+
+<h2>See also</h2>
+<p><a href="call.html">CALL</a>, <a href="windows-forms.html">Windows forms</a>,
+<a href="screen-section.html">SCREEN SECTION</a>, <a href="files.html">Files</a>,
+<a href="special-registers.html">Special registers</a> (RETURN-CODE),
+<a href="https://github.com/JohnSnape/sp-cobol/blob/main/CONTROLS.md">CONTROLS.md</a> and
+<a href="https://github.com/JohnSnape/sp-cobol/blob/main/DIALOGS.md">DIALOGS.md</a> (the
+design).</p>

@@ -324,18 +324,18 @@ public static partial class Cob
     static int TextPickDate(DialogRequest r)
     {
         var d = r.Date;
-        var month = new List<string> { d.ToString("MMMM yyyy", CultureInfo.InvariantCulture), "Mo Tu We Th Fr Sa Su" };
+        var month = new List<string> { d.ToString("MMMM yyyy", CultureInfo.InvariantCulture), " Mo Tu We Th Fr Sa Su" };
         var first = new DateTime(d.Year, d.Month, 1);
         int pad = ((int)first.DayOfWeek + 6) % 7;
         var line = new string(' ', pad * 3);
         for (int day = 1; day <= DateTime.DaysInMonth(d.Year, d.Month); day++)
         {
-            line += day == d.Day ? $"{day,2}*" : $"{day,2} ";
+            line += day == d.Day ? $"*{day,2}" : $" {day,2}";
             if ((pad + day) % 7 == 0) { month.Add(line.TrimEnd()); line = ""; }
         }
         if (line.Length > 0) month.Add(line.TrimEnd());
         month.Add("");
-        month.Add("* = the date now. Type the date as YYYYMMDD:");
+        month.Add("* = the date in the field. Type the date as YYYYMMDD:");
         var req = new DialogRequest { Title = r.Title, Answer = d.ToString("yyyyMMdd", CultureInfo.InvariantCulture), MaxLength = 8 };
         int rc = TextInput(req, "", month, t =>
             DateTime.TryParseExact(t.Trim(), "yyyyMMdd", CultureInfo.InvariantCulture, DateTimeStyles.None, out _)

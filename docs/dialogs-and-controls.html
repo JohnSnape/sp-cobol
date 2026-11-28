@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dialogs and controls - SP COBOL Reference</title>
+<meta name="description" content="Message boxes, file pickers, lists, dates, colors, table grids, a progress bar and printing, each one CALL away, in a window or on the console.">
+<script>(function(){try{var t=localStorage.getItem('spcobol-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top">
+  <button class="menu-btn" type="button" aria-label="Show the page list" aria-expanded="false">&#9776;</button>
+  <a class="brand" href="index.html">SP COBOL <span>Language Reference</span></a>
+  <div class="search">
+    <input type="search" id="q" placeholder="Search statements, clauses..." autocomplete="off" aria-label="Search the reference">
+    <ul id="results" hidden></ul>
+  </div>
+  <button class="theme-btn" type="button" aria-label="Switch between light and dark"><span class="sun">&#9728;</span><span class="moon">&#9790;</span></button>
+</header>
+<div class="layout">
+<nav class="side" aria-label="All pages">
+<a class="home" href="index.html">Overview</a>
+<details><summary>Getting started</summary><ul>
+<li><a href="reading-this-reference.html">Reading this reference</a></li>
+<li><a href="source-format.html">Source format</a></li>
+<li><a href="program-structure.html">Program structure</a></li>
+</ul></details>
+<details><summary>Divisions</summary><ul>
+<li><a href="identification-division.html">IDENTIFICATION DIVISION</a></li>
+<li><a href="environment-division.html">ENVIRONMENT DIVISION</a></li>
+<li><a href="data-division.html">DATA DIVISION</a></li>
+<li><a href="procedure-division.html">PROCEDURE DIVISION</a></li>
+</ul></details>
+<details><summary>Data description</summary><ul>
+<li><a href="level-numbers.html">Level numbers</a></li>
+<li><a href="picture.html">PICTURE</a></li>
+<li><a href="usage.html">USAGE</a></li>
+<li><a href="value.html">VALUE</a></li>
+<li><a href="occurs.html">OCCURS</a></li>
+<li><a href="redefines.html">REDEFINES</a></li>
+<li><a href="renames.html">RENAMES</a></li>
+<li><a href="condition-names.html">Condition-names (level 88)</a></li>
+<li><a href="constants.html">Constants (level 78 and CONSTANT)</a></li>
+<li><a href="justified.html">JUSTIFIED</a></li>
+<li><a href="blank-when-zero.html">BLANK WHEN ZERO</a></li>
+<li><a href="sign.html">SIGN</a></li>
+<li><a href="synchronized.html">SYNCHRONIZED</a></li>
+<li><a href="global-external.html">GLOBAL and EXTERNAL</a></li>
+<li><a href="national.html">National data (PIC N)</a></li>
+</ul></details>
+<details><summary>Using data</summary><ul>
+<li><a href="literals.html">Literals</a></li>
+<li><a href="figurative-constants.html">Figurative constants</a></li>
+<li><a href="referring-to-data.html">Referring to data</a></li>
+<li><a href="conditions.html">Conditions</a></li>
+<li><a href="arithmetic-expressions.html">Arithmetic expressions</a></li>
+</ul></details>
+<details><summary>Statements</summary><ul>
+<li><a href="accept.html">ACCEPT</a></li>
+<li><a href="add.html">ADD</a></li>
+<li><a href="alter.html">ALTER</a></li>
+<li><a href="call.html">CALL</a></li>
+<li><a href="cancel.html">CANCEL</a></li>
+<li><a href="close.html">CLOSE</a></li>
+<li><a href="compute.html">COMPUTE</a></li>
+<li><a href="continue.html">CONTINUE</a></li>
+<li><a href="delete.html">DELETE</a></li>
+<li><a href="display.html">DISPLAY</a></li>
+<li><a href="divide.html">DIVIDE</a></li>
+<li><a href="evaluate.html">EVALUATE</a></li>
+<li><a href="exit.html">EXIT</a></li>
+<li><a href="generate.html">GENERATE</a></li>
+<li><a href="go-to.html">GO TO</a></li>
+<li><a href="goback.html">GOBACK</a></li>
+<li><a href="if.html">IF</a></li>
+<li><a href="initialize.html">INITIALIZE</a></li>
+<li><a href="initiate.html">INITIATE</a></li>
+<li><a href="inspect.html">INSPECT</a></li>
+<li><a href="json-generate.html">JSON GENERATE</a></li>
+<li><a href="merge.html">MERGE</a></li>
+<li><a href="move.html">MOVE</a></li>
+<li><a href="multiply.html">MULTIPLY</a></li>
+<li><a href="open.html">OPEN</a></li>
+<li><a href="perform.html">PERFORM</a></li>
+<li><a href="read.html">READ</a></li>
+<li><a href="release.html">RELEASE</a></li>
+<li><a href="return.html">RETURN</a></li>
+<li><a href="rewrite.html">REWRITE</a></li>
+<li><a href="search.html">SEARCH</a></li>
+<li><a href="set.html">SET</a></li>
+<li><a href="sort.html">SORT</a></li>
+<li><a href="start.html">START</a></li>
+<li><a href="stop.html">STOP</a></li>
+<li><a href="string.html">STRING</a></li>
+<li><a href="subtract.html">SUBTRACT</a></li>
+<li><a href="suppress.html">SUPPRESS</a></li>
+<li><a href="terminate.html">TERMINATE</a></li>
+<li><a href="unstring.html">UNSTRING</a></li>
+<li><a href="use.html">USE</a></li>
+<li><a href="write.html">WRITE</a></li>
+<li><a href="xml-generate.html">XML GENERATE</a></li>
+<li><a href="xml-parse.html">XML PARSE</a></li>
+</ul></details>
+<details><summary>Compiler directives</summary><ul>
+<li><a href="copy.html">COPY</a></li>
+<li><a href="replace.html">REPLACE</a></li>
+</ul></details>
+<details open><summary>Topics</summary><ul>
+<li><a href="screen-section.html">SCREEN SECTION</a></li>
+<li><a href="windows-forms.html">Windows forms</a></li>
+<li><a href="dialogs-and-controls.html" class="current" aria-current="page">Dialogs and controls</a></li>
+<li><a href="files.html">Files</a></li>
+<li><a href="file-status.html">FILE STATUS codes</a></li>
+<li><a href="report-writer.html">Report Writer</a></li>
+<li><a href="intrinsic-functions.html">Intrinsic functions</a></li>
+<li><a href="special-registers.html">Special registers</a></li>
+<li><a href="debugging.html">Debugging</a></li>
+<li><a href="differences.html">Differences from GnuCOBOL</a></li>
+<li><a href="not-supported.html">Not supported</a></li>
+</ul></details>
+
+</nav>
+<main id="main">
+<p class="crumb">Topics</p>
+<h1>Dialogs and controls </h1>
+<p class="lede">Message boxes, file pickers, lists, dates, colors, table grids, a progress bar and printing, each one CALL away, in a window or on the console.</p>
+<p>COBOL has no statements for a message box, a file picker or a list to choose from. SP
+COBOL has them as routines you <a href="call.html">CALL</a>, one CALL per dialog, with plain
+<code>PIC X</code> and numeric arguments. Each routine works everywhere a program runs:</p>
+<ul>
+<li>in a <b>Windows program</b> it is the real Windows dialog, in front of the program's
+window;</li>
+<li>on the <b>DOS-style console screen</b> it is a text version, drawn in a box on the same
+80x25 screen and put away afterwards;</li>
+<li>with <b>no screen at all</b> (output sent to a file) the question is printed and the
+answer read from standard input.</li>
+</ul>
+<p>So a program that uses them still builds for the console. These are SP COBOL routines;
+GnuCOBOL doesn't have them. For forms that stay open with controls on them, see
+<a href="windows-forms.html">Windows forms</a>.</p>
+
+<h2>Syntax</h2>
+<pre class="syntax"><span class="fmt">Format 1: in WORKING-STORAGE</span>
+COPY SPDIALOG.
+
+<span class="fmt">Format 2: show a dialog</span>
+CALL "<var>routine-name</var>" USING <var>argument-1</var> [ <var>argument-2</var> ] ...
+    [ RETURNING SP-RESULT ]</pre>
+
+<h2>What it does</h2>
+
+<h3>The answer</h3>
+<p>Every routine sets RETURN-CODE. <code>RETURNING SP-RESULT</code> copies it into the
+SPDIALOG copybook's field, which has a plain-English 88-level for each answer:</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Code</th><th>88-level</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td>0</td><td><code>SP-OK</code>, <code>SP-YES</code></td><td>OK or Yes; a file, folder or entry was chosen</td></tr>
+<tr><td>1</td><td><code>SP-NO</code></td><td>No</td></tr>
+<tr><td>2</td><td><code>SP-CANCELLED</code></td><td>Cancel or Esc, or the dialog was closed</td></tr>
+<tr><td>3</td><td><code>SP-TOO-LONG</code></td><td>the answer didn't fit the field; the field holds the start of it</td></tr>
+<tr><td>9</td><td><code>SP-BAD-CALL</code></td><td>an argument is missing or the wrong kind; a message says which</td></tr>
+</tbody></table></div>
+<p>The copybook also names the button and icon choices of SP-MESSAGE:
+<code>SP-OK-ONLY</code>, <code>SP-OK-CANCEL</code>, <code>SP-YES-NO</code>,
+<code>SP-YES-NO-CANCEL</code>, and <code>SP-INFO</code>, <code>SP-WARNING</code>,
+<code>SP-ERROR</code>, <code>SP-QUESTION</code>. Literals work too:
+<code>CALL "SP-MESSAGE" USING "Done." "Payroll" "OK" "INFO"</code>. (<code>SP-OK</code> the
+answer and <code>SP-OK-ONLY</code> the button choice are different names on purpose.)</p>
+
+<h3>Arguments</h3>
+<p>Arguments in [brackets] in the tables below may be left off from the end. Text arguments
+lose their trailing spaces; answers are written back padded with spaces. A field that
+receives an answer goes in with its current value, which the dialog starts from: the name
+already typed, the date already set, the entry already picked.</p>
+<p>A <b>table</b> is passed as its first entry and a count: <code>CITY (1) 20</code>. The
+routine reads the entries' size, and for the table grids each field's name and PICTURE,
+from the program's own data description, so nothing is declared twice.</p>
+
+<h3>Messages and questions</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>CALL</th><th>USING</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>SP-MESSAGE</code></td><td>text [title] [buttons] [icon]</td><td>A message box. The answer says which button was pressed.</td></tr>
+<tr><td><code>SP-INPUT</code></td><td>prompt answer-field [title]</td><td>One line of text. A numeric field is checked through its PICTURE, like a screen field.</td></tr>
+<tr><td><code>SP-NOTIFY</code></td><td>text [title]</td><td>A notification that doesn't stop the program (on the console, a line at the bottom).</td></tr>
+</tbody></table></div>
+
+<h3>Files and folders</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>CALL</th><th>USING</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>SP-OPEN-FILE</code></td><td>file-name-field [filter] [title]</td><td>Choose a file that exists; the field gets its full path. A filter looks like <code>"Text files|*.txt|All files|*.*"</code>.</td></tr>
+<tr><td><code>SP-SAVE-FILE</code></td><td>file-name-field [filter] [title]</td><td>Choose a name to save as; asks before replacing a file.</td></tr>
+<tr><td><code>SP-PICK-FOLDER</code></td><td>folder-field [title]</td><td>Choose a folder.</td></tr>
+<tr><td><code>SP-OPEN-DOCUMENT</code></td><td>file-or-address</td><td>Opens a file with its usual program, or a web address in the browser. 2 if nothing can open it.</td></tr>
+<tr><td><code>SP-SHOW-PICTURE</code></td><td>file [title]</td><td>Shows a picture (on the console, its name and size in pixels).</td></tr>
+</tbody></table></div>
+<p>Put a chosen file name in a field and use it with <code>ASSIGN TO DYNAMIC field</code>
+(see <a href="files.html">Files</a>).</p>
+
+<h3>Choosing</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>CALL</th><th>USING</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>SP-PICK-LIST</code></td><td>first-entry count choice [title]</td><td>Choose one entry of a table. <code>choice</code> is a number: going in, the entry to start on; coming out, the one picked (1 is the first).</td></tr>
+<tr><td><code>SP-PICK-MANY</code></td><td>first-entry count first-flag [title]</td><td>Tick any number of entries. The flags are a <code>PIC X</code> table, one per entry, <code>Y</code> where ticked.</td></tr>
+<tr><td><code>SP-PICK-DATE</code></td><td>date-field [title]</td><td>A date, <code>PIC 9(8)</code> YYYYMMDD as FUNCTION CURRENT-DATE gives it. Starts on the field's date, or today.</td></tr>
+<tr><td><code>SP-PICK-NUMBER</code></td><td>prompt number-field minimum maximum [title]</td><td>A number between minimum and maximum; the field's PICTURE sets the decimals.</td></tr>
+<tr><td><code>SP-PICK-COLOR</code></td><td>color-number [red green blue] [title]</td><td><code>color-number</code> (PIC 9) gets the COBOL color 0-7 nearest the choice, as used by FOREGROUND-COLOR; red, green and blue (PIC 999) get the exact color.</td></tr>
+<tr><td><code>SP-PICK-FONT</code></td><td>name-field size-field [title]</td><td>A font's name and its size in points (PIC 99V9 or similar).</td></tr>
+</tbody></table></div>
+
+<h3>Text and tables</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>CALL</th><th>USING</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>SP-EDIT-TEXT</code></td><td>first-line count [title] [read-only]</td><td>Several lines of text, from a table of lines (<code>PIC X(n) OCCURS m</code>). <code>"Y"</code> in read-only only shows it.</td></tr>
+<tr><td><code>SP-EDIT-TABLE</code></td><td>first-entry count [title]</td><td>A grid: a row per entry, a column per field, headed with the COBOL names. Numbers are checked through their PICTURE. Cancel leaves the table as it was.</td></tr>
+<tr><td><code>SP-VIEW-TABLE</code></td><td>first-entry count [title]</td><td>The same grid, read only.</td></tr>
+</tbody></table></div>
+
+<h3>A progress bar</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>CALL</th><th>USING</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>SP-PROGRESS</code></td><td>text current maximum [title]</td><td>Opens a progress box over the program. In Windows it has a Cancel button.</td></tr>
+<tr><td><code>SP-PROGRESS-STEP</code></td><td>current [text]</td><td>Moves the bar. Returns 2 once the user has pressed Cancel, so the program can stop.</td></tr>
+<tr><td><code>SP-PROGRESS-END</code></td><td></td><td>Closes the box.</td></tr>
+</tbody></table></div>
+<p>This is the progress bar that pops up. One that sits on a form is a control there (see
+<a href="windows-forms.html">Windows forms</a>).</p>
+
+<h3>Printing</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>CALL</th><th>USING</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>SP-PRINT-FILE</code></td><td>file [title]</td><td>Choose a printer, then print a text file (a report written with WRITE or the <a href="report-writer.html">Report Writer</a>) in a fixed-width font. A form feed starts a new page.</td></tr>
+<tr><td><code>SP-PRINT-PREVIEW</code></td><td>file [title]</td><td>Shows the pages as they will print, with a Print button.</td></tr>
+<tr><td><code>SP-PAGE-SETUP</code></td><td></td><td>Margins and paper, kept for the next SP-PRINT-FILE.</td></tr>
+</tbody></table></div>
+
+<h3>Waiting</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>CALL</th><th>USING</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>C$SLEEP</code></td><td>seconds</td><td>Waits that many seconds. GnuCOBOL's own routine.</td></tr>
+<tr><td><code>CBL_GC_NANOSLEEP</code></td><td>nanoseconds</td><td>Waits that many nanoseconds. GnuCOBOL's own routine.</td></tr>
+</tbody></table></div>
+
+<h3>Every toolbox control</h3>
+<p>Each control in Visual Studio's Windows Forms toolbox has a way in from COBOL:</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Control</th><th>From COBOL</th></tr></thead>
+<tbody>
+<tr><td>Label, TextBox, MaskedTextBox, CheckBox, Button, StatusStrip</td><td><a href="screen-section.html">SCREEN SECTION</a> (literals, input fields, edited pictures, function keys, line 25), or a <a href="windows-forms.html">Windows form</a></td></tr>
+<tr><td>MessageBox, OpenFileDialog, SaveFileDialog, FolderBrowserDialog</td><td>SP-MESSAGE, SP-OPEN-FILE, SP-SAVE-FILE, SP-PICK-FOLDER</td></tr>
+<tr><td>ListBox, ComboBox, RadioButton, DomainUpDown, TreeView, ContextMenuStrip</td><td>SP-PICK-LIST (a tree as indented entries)</td></tr>
+<tr><td>CheckedListBox</td><td>SP-PICK-MANY</td></tr>
+<tr><td>DateTimePicker, MonthCalendar</td><td>SP-PICK-DATE</td></tr>
+<tr><td>NumericUpDown, TrackBar</td><td>SP-PICK-NUMBER</td></tr>
+<tr><td>ColorDialog, FontDialog</td><td>SP-PICK-COLOR, SP-PICK-FONT</td></tr>
+<tr><td>RichTextBox, multi-line TextBox</td><td>SP-EDIT-TEXT (plain text)</td></tr>
+<tr><td>DataGridView, ListView</td><td>SP-EDIT-TABLE, SP-VIEW-TABLE</td></tr>
+<tr><td>ProgressBar</td><td>SP-PROGRESS, or on a form</td></tr>
+<tr><td>PictureBox</td><td>SP-SHOW-PICTURE</td></tr>
+<tr><td>LinkLabel, WebBrowser, HelpProvider</td><td>SP-OPEN-DOCUMENT</td></tr>
+<tr><td>NotifyIcon</td><td>SP-NOTIFY</td></tr>
+<tr><td>PrintDialog, PrintDocument, PrintPreviewDialog, PageSetupDialog</td><td>SP-PRINT-FILE, SP-PRINT-PREVIEW, SP-PAGE-SETUP</td></tr>
+<tr><td>Timer</td><td>C$SLEEP, CBL_GC_NANOSLEEP</td></tr>
+<tr><td>Panel, GroupBox, TabControl, MenuStrip</td><td>on a <a href="windows-forms.html">Windows form</a> only: they arrange or belong to a window</td></tr>
+<tr><td>ToolTip, ToolStrip, FlowLayoutPanel, TableLayoutPanel, SplitContainer, BackgroundWorker, data binding (DataSet, BindingSource)</td><td>not reachable from COBOL. A designed form can still have a ToolTip or ToolStrip
+set up in the designer; the program just can't change it.</td></tr>
+</tbody></table></div>
+
+<h2>Examples</h2>
+<p>These run on the console with keys from a script. The boxes show the screen at each
+answer; the lines under a box say which key ended it (<code>[key 0]</code> is Enter) and any
+message or beep. A Windows build of the same program shows the Windows dialogs instead.</p>
+
+<h3>A question and a Yes / No / Cancel message</h3>
+<figure class="example"><figcaption><span>Example</span> <a href="examples/DIALOG1.cbl" download>DIALOG1.cbl</a></figcaption>
+<pre class="cobol"><code><span class="seq">000010</span> <span class="kw">IDENTIFICATION</span> <span class="kw">DIVISION</span>.
+<span class="seq">000020</span> <span class="kw">PROGRAM-ID</span>. DIALOG1.
+<span class="seq">000030</span><span class="com">* Ask for a name, then a Yes / No / Cancel question.</span>
+<span class="seq">000040</span> <span class="kw">DATA</span> <span class="kw">DIVISION</span>.
+<span class="seq">000050</span> <span class="kw">WORKING-STORAGE</span> <span class="kw">SECTION</span>.
+<span class="seq">000060</span>     <span class="kw">COPY</span> SPDIALOG.
+<span class="seq">000070</span> 01  WS-NAME               PIC X(20).
+<span class="seq">000080</span> <span class="kw">PROCEDURE</span> <span class="kw">DIVISION</span>.
+<span class="seq">000090</span> MAIN-PARA.
+<span class="seq">000100</span>     <span class="kw">CALL</span> <span class="str">&quot;SP-INPUT&quot;</span> USING <span class="str">&quot;What is your name?&quot;</span> WS-NAME <span class="str">&quot;Hello&quot;</span>
+<span class="seq">000110</span>         RETURNING SP-RESULT
+<span class="seq">000120</span>     <span class="kw">IF</span> SP-CANCELLED
+<span class="seq">000130</span>         <span class="kw">DISPLAY</span> <span class="str">&quot;No name given.&quot;</span>
+<span class="seq">000140</span>     <span class="kw">ELSE</span>
+<span class="seq">000150</span>         <span class="kw">DISPLAY</span> <span class="str">&quot;Hello, &quot;</span> WS-NAME
+<span class="seq">000160</span>     <span class="kw">END-IF</span>
+<span class="seq">000170</span>     <span class="kw">CALL</span> <span class="str">&quot;SP-MESSAGE&quot;</span> USING <span class="str">&quot;Save changes before closing?&quot;</span>
+<span class="seq">000180</span>         <span class="str">&quot;Payroll&quot;</span> SP-YES-NO-CANCEL SP-QUESTION
+<span class="seq">000190</span>         RETURNING SP-RESULT
+<span class="seq">000200</span>     <span class="kw">EVALUATE</span> TRUE
+<span class="seq">000210</span>         <span class="kw">WHEN</span> SP-YES       <span class="kw">DISPLAY</span> <span class="str">&quot;Saving.&quot;</span>
+<span class="seq">000220</span>         <span class="kw">WHEN</span> SP-NO        <span class="kw">DISPLAY</span> <span class="str">&quot;Closing without saving.&quot;</span>
+<span class="seq">000230</span>         <span class="kw">WHEN</span> SP-CANCELLED <span class="kw">DISPLAY</span> <span class="str">&quot;Back to work.&quot;</span>
+<span class="seq">000240</span>     <span class="kw">END-EVALUATE</span>
+<span class="seq">000250</span>     <span class="kw">STOP</span> <span class="kw">RUN</span>.</code></pre>
+<div class="out-label">Keys pressed (for the test run)</div><pre class="input">GRACE{ENTER}N{ENTER}</pre>
+<div class="out-label">The screens, as the test renderer prints them</div><pre class="output">+--- ACCEPT 1 -------------------------------------------------------------------+
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|                         +- Hello --------------------+
+|                         | What is your name?         |
+|                         |                            |
+|                         | ____________________       |
+|                         | Enter = OK   Esc = Cancel  |
+|                         +----------------------------+
++--------------------------------------------------------------------------------+
+  [key 0]
++--- ACCEPT 2 -------------------------------------------------------------------+
+|Hello, GRACE
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|                      +- Payroll -----------------------+
+|                      | Save changes before closing?    |
+|                      |                                 |
+|                      | [Y]es  [N]o  [C]ancel  Y        |
+|                      +---------------------------------+
++--------------------------------------------------------------------------------+
+  [key 0]
++--- END ------------------------------------------------------------------------+
+|Hello, GRACE
+|Closing without saving.
++--------------------------------------------------------------------------------+</pre>
+</figure>
+<p>The keys were "GRACE" Enter, then N and Enter. SP-INPUT returned 0 (SP-OK) with the name
+in WS-NAME. The message box starts on Y, its first button; typing N picked No, so SP-NO was
+true.</p>
+
+<h3>A list, a date and a number</h3>
+<figure class="example"><figcaption><span>Example</span> <a href="examples/DIALOG2.cbl" download>DIALOG2.cbl</a></figcaption>
+<pre class="cobol"><code><span class="seq">000010</span> <span class="kw">IDENTIFICATION</span> <span class="kw">DIVISION</span>.
+<span class="seq">000020</span> <span class="kw">PROGRAM-ID</span>. DIALOG2.
+<span class="seq">000030</span><span class="com">* Choose from a list, a date and a number.</span>
+<span class="seq">000040</span> <span class="kw">DATA</span> <span class="kw">DIVISION</span>.
+<span class="seq">000050</span> <span class="kw">WORKING-STORAGE</span> <span class="kw">SECTION</span>.
+<span class="seq">000060</span>     <span class="kw">COPY</span> SPDIALOG.
+<span class="seq">000070</span> 01  WS-SIZES.
+<span class="seq">000080</span>     05  FILLER            PIC X(10) VALUE <span class="str">&quot;SMALL&quot;</span>.
+<span class="seq">000090</span>     05  FILLER            PIC X(10) VALUE <span class="str">&quot;MEDIUM&quot;</span>.
+<span class="seq">000100</span>     05  FILLER            PIC X(10) VALUE <span class="str">&quot;LARGE&quot;</span>.
+<span class="seq">000110</span> 01  WS-SIZE REDEFINES WS-SIZES PIC X(10) OCCURS 3.
+<span class="seq">000120</span> 01  WS-PICK               PIC 9 VALUE 2.
+<span class="seq">000130</span> 01  WS-DUE                PIC 9(8) VALUE 20261128.
+<span class="seq">000140</span> 01  WS-QTY                PIC 99 VALUE 1.
+<span class="seq">000150</span> <span class="kw">PROCEDURE</span> <span class="kw">DIVISION</span>.
+<span class="seq">000160</span> MAIN-PARA.
+<span class="seq">000170</span>     <span class="kw">CALL</span> <span class="str">&quot;SP-PICK-LIST&quot;</span> USING WS-SIZE (1) 3 WS-PICK <span class="str">&quot;Size&quot;</span>
+<span class="seq">000180</span>         RETURNING SP-RESULT
+<span class="seq">000190</span>     <span class="kw">IF</span> SP-OK
+<span class="seq">000200</span>         <span class="kw">DISPLAY</span> <span class="str">&quot;Size: &quot;</span> WS-SIZE (WS-PICK)
+<span class="seq">000210</span>     <span class="kw">END-IF</span>
+<span class="seq">000220</span>     <span class="kw">CALL</span> <span class="str">&quot;SP-PICK-DATE&quot;</span> USING WS-DUE <span class="str">&quot;Due date&quot;</span>
+<span class="seq">000230</span>     <span class="kw">DISPLAY</span> <span class="str">&quot;Due: &quot;</span> WS-DUE
+<span class="seq">000240</span>     <span class="kw">CALL</span> <span class="str">&quot;SP-PICK-NUMBER&quot;</span> USING <span class="str">&quot;How many?&quot;</span> WS-QTY 1 10
+<span class="seq">000250</span>     <span class="kw">DISPLAY</span> <span class="str">&quot;Quantity: &quot;</span> WS-QTY
+<span class="seq">000260</span>     <span class="kw">STOP</span> <span class="kw">RUN</span>.</code></pre>
+<div class="out-label">Keys pressed (for the test run)</div><pre class="input">3{ENTER}20261225{ENTER}12{ENTER}7{ENTER}</pre>
+<div class="out-label">The screens, as the test renderer prints them</div><pre class="output">+--- ACCEPT 1 -------------------------------------------------------------------+
+|
+|
+|
+|
+|
+|
+|
+|
+|                       +- Size -------------------------+
+|                       | 1. SMALL                       |
+|                       | 2. MEDIUM                      |
+|                       | 3. LARGE                       |
+|                       |                                |
+|                       | Number: 2                      |
+|                       |                                |
+|                       +--------------------------------+
++--------------------------------------------------------------------------------+
+  [key 0]
++--- ACCEPT 2 -------------------------------------------------------------------+
+|Size: LARGE
+|
+|
+|
+|           +- Due date --------------------------------------------+
+|           |                                                       |
+|           | November 2026                                         |
+|           |  Mo Tu We Th Fr Sa Su                                 |
+|           |                     1                                 |
+|           |   2  3  4  5  6  7  8                                 |
+|           |   9 10 11 12 13 14 15                                 |
+|           |  16 17 18 19 20 21 22                                 |
+|           |  23 24 25 26 27*28 29                                 |
+|           |  30                                                   |
+|           |                                                       |
+|           | * = the date in the field. Type the date as YYYYMMDD: |
+|           |                                                       |
+|           | 20261128                                              |
+|           | Enter = OK   Esc = Cancel                             |
+|           +-------------------------------------------------------+
++--------------------------------------------------------------------------------+
+  [key 0]
++--- ACCEPT 3 -------------------------------------------------------------------+
+|Size: LARGE
+|Due: 20261225
+|
+|
+|
+|
+|
+|
+|
+|                         +----------------------------+
+|                         | How many? (1 to 10)        |
+|                         |                            |
+|                         | 1_______________________   |
+|                         | Enter = OK   Esc = Cancel  |
+|                         +----------------------------+
++--------------------------------------------------------------------------------+
+  [bell]
+  [message] Type a number from 1 to 10.
+  [key 0]
++--- END ------------------------------------------------------------------------+
+|Size: LARGE
+|Due: 20261225
+|Quantity: 07
++--------------------------------------------------------------------------------+</pre>
+</figure>
+<p>The keys were "3" Enter, "20261225" Enter, "12" Enter, "7" Enter. The list started on
+entry 2 because WS-PICK held 2; the answer, 3, came back in WS-PICK. The calendar marks the
+date in the field (the star before 28); the date is typed. 12 is outside 1 to 10, so it was
+refused with a beep and a message, and 7 was taken.</p>
+
+<h3>Editing a table, then a progress bar</h3>
+<figure class="example"><figcaption><span>Example</span> <a href="examples/DIALOG3.cbl" download>DIALOG3.cbl</a></figcaption>
+<pre class="cobol"><code><span class="seq">000010</span> <span class="kw">IDENTIFICATION</span> <span class="kw">DIVISION</span>.
+<span class="seq">000020</span> <span class="kw">PROGRAM-ID</span>. DIALOG3.
+<span class="seq">000030</span><span class="com">* Edit a table in a grid, then show a progress bar.</span>
+<span class="seq">000040</span> <span class="kw">DATA</span> <span class="kw">DIVISION</span>.
+<span class="seq">000050</span> <span class="kw">WORKING-STORAGE</span> <span class="kw">SECTION</span>.
+<span class="seq">000060</span>     <span class="kw">COPY</span> SPDIALOG.
+<span class="seq">000070</span> 01  WS-STAFF.
+<span class="seq">000080</span>     05  WS-EMP OCCURS 3.
+<span class="seq">000090</span>         10  EMP-NAME      PIC X(10).
+<span class="seq">000100</span>         10  EMP-RATE      PIC 9(3)V99.
+<span class="seq">000110</span> 01  I                     PIC 9.
+<span class="seq">000120</span> <span class="kw">PROCEDURE</span> <span class="kw">DIVISION</span>.
+<span class="seq">000130</span> MAIN-PARA.
+<span class="seq">000140</span>     <span class="kw">MOVE</span> <span class="str">&quot;ADA&quot;</span> TO EMP-NAME (1)
+<span class="seq">000150</span>     <span class="kw">MOVE</span> 12.5 TO EMP-RATE (1)
+<span class="seq">000160</span>     <span class="kw">MOVE</span> <span class="str">&quot;GRACE&quot;</span> TO EMP-NAME (2)
+<span class="seq">000170</span>     <span class="kw">MOVE</span> 30 TO EMP-RATE (2)
+<span class="seq">000180</span>     <span class="kw">CALL</span> <span class="str">&quot;SP-EDIT-TABLE&quot;</span> USING WS-EMP (1) 3 <span class="str">&quot;Staff&quot;</span>
+<span class="seq">000190</span>         RETURNING SP-RESULT
+<span class="seq">000200</span>     <span class="kw">PERFORM</span> VARYING I FROM 1 BY 1 UNTIL I &gt; 3
+<span class="seq">000210</span>         <span class="kw">DISPLAY</span> EMP-NAME (I) <span class="str">&quot; &quot;</span> EMP-RATE (I)
+<span class="seq">000220</span>     <span class="kw">END-PERFORM</span>
+<span class="seq">000230</span>     <span class="kw">CALL</span> <span class="str">&quot;SP-PROGRESS&quot;</span> USING <span class="str">&quot;Paying the staff&quot;</span> 0 3 <span class="str">&quot;Payroll&quot;</span>
+<span class="seq">000240</span>     <span class="kw">PERFORM</span> VARYING I FROM 1 BY 1 UNTIL I &gt; 3
+<span class="seq">000250</span>         <span class="kw">CALL</span> <span class="str">&quot;SP-PROGRESS-STEP&quot;</span> USING I
+<span class="seq">000260</span>     <span class="kw">END-PERFORM</span>
+<span class="seq">000270</span>     <span class="kw">CALL</span> <span class="str">&quot;SP-PROGRESS-END&quot;</span>
+<span class="seq">000280</span>     <span class="kw">DISPLAY</span> <span class="str">&quot;Done.&quot;</span>
+<span class="seq">000290</span>     <span class="kw">STOP</span> <span class="kw">RUN</span>.</code></pre>
+<div class="out-label">Keys pressed (for the test run)</div><pre class="input">{TAB}25.5{TAB}{TAB}{TAB}KATHERINE{TAB}40{ENTER}</pre>
+<div class="out-label">The screens, as the test renderer prints them</div><pre class="output">+--- ACCEPT 1 -------------------------------------------------------------------+
+|
+|
+|
+|
+|
+|
+|
+|
+|               +- Staff ---------------------------------------+
+|               |   EMP-NAME   EMP-RATE                         |
+|               | 1 ADA_______ 012.50                           |
+|               | 2 GRACE_____ 030.00                           |
+|               | 3 __________ 000.00                           |
+|               |                                               |
+|               | Tab, arrows: move   Enter = OK   Esc = Cancel |
+|               |                                               |
+|               +-----------------------------------------------+
++--------------------------------------------------------------------------------+
+  [key 0]
++--- END ------------------------------------------------------------------------+
+|ADA        025.50
+|GRACE      030.00
+|KATHERINE  040.00
+|Done.
++--------------------------------------------------------------------------------+</pre>
+</figure>
+<p>The keys were Tab, "25.5", Tab, Tab, Tab, "KATHERINE", Tab, "40", Enter. The grid's
+columns are the entry's fields, headed with their COBOL names, and the numbers show and are
+checked through PIC 9(3)V99. Tab moves along a row, then to the next row. The progress box
+that follows isn't in the boxes above, because it asks nothing: it opens, moves to 3 of 3
+and closes.</p>
+
+<h2>SP COBOL notes</h2>
+<p>On the console everything is typed: list entries by their number, dates as YYYYMMDD,
+colors as one of the eight COBOL colors, a file name rather than chosen from a list. The
+console progress bar has no Cancel button. SP-PRINT-FILE asks, then prints on Windows'
+default printer; SP-PRINT-PREVIEW and SP-PAGE-SETUP need the Windows version. A typed answer
+on the console is at most 72 characters, the width of the box.</p>
+<p>The routines are found after the program's own programs, so a program that has an
+<code>SP-MESSAGE</code> of its own keeps calling it.</p>
+<p>Under GnuCOBOL, a CALL to these routines fails with "module not found" (except C$SLEEP and
+CBL_GC_NANOSLEEP, which are GnuCOBOL's).</p>
+
+<h2>See also</h2>
+<p><a href="call.html">CALL</a>, <a href="windows-forms.html">Windows forms</a>,
+<a href="screen-section.html">SCREEN SECTION</a>, <a href="files.html">Files</a>,
+<a href="special-registers.html">Special registers</a> (RETURN-CODE),
+<a href="https://github.com/JohnSnape/sp-cobol/blob/main/CONTROLS.md">CONTROLS.md</a> and
+<a href="https://github.com/JohnSnape/sp-cobol/blob/main/DIALOGS.md">DIALOGS.md</a> (the
+design).</p>
+
+<nav class="prevnext" aria-label="Previous and next page"><a class="prev" href="windows-forms.html">&larr; Windows forms</a><a class="next" href="files.html">Files &rarr;</a></nav>
+<footer><p>SP COBOL is free software: <a href="https://github.com/JohnSnape/sp-cobol">github.com/JohnSnape/sp-cobol</a>. Every example on these pages is compiled and run by <code>tools/check-doc-examples.ps1</code>, and its output is compared with GnuCOBOL 3.2.</p></footer>
+</main>
+</div>
+<script src="assets/site.js"></script>
+</body>
+</html>

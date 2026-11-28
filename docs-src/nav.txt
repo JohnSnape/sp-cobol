@@ -88,6 +88,7 @@ replace
 # Topics
 screen-section
 windows-forms
+dialogs-and-controls
 files
 file-status
 report-writer

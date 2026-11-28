@@ -11,8 +11,9 @@ uses it in SP COBOL. There are three ways, and each control falls into one:
    conventions every routine follows).
 3. **Not callable**: controls that stay on a window as part of its layout (containers,
    menu bars, scroll bars) or that aren't user interface at all. They need a form laid out
-   in Visual Studio's designer, with C# calling the COBOL program (the planned "COBOL Windows
-   App" template, Windows only), or they belong to another part of COBOL.
+   in Visual Studio's designer (the COBOL Windows App template, FORMS.md: built
+   2026-11-28, where Panel, GroupBox, TabControl and MenuStrip are ordinary controls with
+   Control.Property names), or they belong to another part of COBOL.
 
 Status: **built** = in SP COBOL now (all of them as of 2026-11-28; the suite tests CONTROLS
 and DIALOGS drive the text versions, and an in-process smoke test checked every Windows one).

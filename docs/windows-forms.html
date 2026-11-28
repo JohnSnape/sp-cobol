@@ -110,6 +110,7 @@
 <details open><summary>Topics</summary><ul>
 <li><a href="screen-section.html">SCREEN SECTION</a></li>
 <li><a href="windows-forms.html" class="current" aria-current="page">Windows forms</a></li>
+<li><a href="dialogs-and-controls.html">Dialogs and controls</a></li>
 <li><a href="files.html">Files</a></li>
 <li><a href="file-status.html">FILE STATUS codes</a></li>
 <li><a href="report-writer.html">Report Writer</a></li>
@@ -281,8 +282,8 @@ Height, ForeColor and BackColor:</p>
 </tbody></table></div>
 <p>A progress bar can sit on the form like any other control, as in the examples. For one
 that pops up over the program while it works, use <code>SP-PROGRESS</code> instead (see
-<a href="https://github.com/JohnSnape/sp-cobol/blob/main/CONTROLS.md">CONTROLS.md</a>, which
-also has message boxes, file dialogs and pick lists you can CALL without a form).</p>
+<a href="dialogs-and-controls.html">Dialogs and controls</a>, which also has message boxes,
+file dialogs and pick lists you can CALL without a form).</p>
 
 <h2>Examples</h2>
 <p>These programs are run by a test script that plays the user's part each time the
@@ -477,7 +478,7 @@ usable, keep to your project's tab.</p>
 <p>A control the copybook can't describe gets warning COB2002 at build time: a Timer, for
 example. It stays on the form, but the program can't reach it. A DataGridView, ListView or
 TreeView gets only its placement (Enabled, Visible, Left, Top ...); to show or edit a table,
-CALL <code>SP-VIEW-TABLE</code> or <code>SP-EDIT-TABLE</code> (CONTROLS.md).</p>
+CALL <code>SP-VIEW-TABLE</code> or <code>SP-EDIT-TABLE</code> (<a href="dialogs-and-controls.html">Dialogs and controls</a>).</p>
 <p>Everything a program does to the form happens when it calls SP-FORM-WAIT or
 SP-FORM-UPDATE. A MOVE to a property changes the COBOL item only, until then.</p>
 <p>A program can have SCREEN SECTION screens and forms at the same time; the DOS-style text
@@ -492,12 +493,12 @@ one of them causes an event: a CLICK, an ENTER, a CLOSE, or a SET that picks a l
 The forms stay off the screen, and DISPLAY output goes to the console as usual.</p>
 
 <h2>See also</h2>
-<p><a href="screen-section.html">SCREEN SECTION</a>, <a href="call.html">CALL</a>,
+<p><a href="dialogs-and-controls.html">Dialogs and controls</a>, <a href="screen-section.html">SCREEN SECTION</a>, <a href="call.html">CALL</a>,
 <a href="copy.html">COPY</a>, <a href="debugging.html">Debugging</a>,
 <a href="https://github.com/JohnSnape/sp-cobol/blob/main/FORMS.md">FORMS.md</a> (the
 design).</p>
 
-<nav class="prevnext" aria-label="Previous and next page"><a class="prev" href="screen-section.html">&larr; SCREEN SECTION</a><a class="next" href="files.html">Files &rarr;</a></nav>
+<nav class="prevnext" aria-label="Previous and next page"><a class="prev" href="screen-section.html">&larr; SCREEN SECTION</a><a class="next" href="dialogs-and-controls.html">Dialogs and controls &rarr;</a></nav>
 <footer><p>SP COBOL is free software: <a href="https://github.com/JohnSnape/sp-cobol">github.com/JohnSnape/sp-cobol</a>. Every example on these pages is compiled and run by <code>tools/check-doc-examples.ps1</code>, and its output is compared with GnuCOBOL 3.2.</p></footer>
 </main>
 </div>

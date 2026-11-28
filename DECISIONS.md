@@ -664,3 +664,13 @@ Deliberately different (hand-checked expected output):
 - (later the same day) ALPHABET x IS EBCDIC / NATIVE: the built-in translation tables were
   multi-line C arrays too; now one C# line each, like a listed alphabet (EBCDCOLL, found by
   the docs session).
+
+## Windows dialogs as CALL routines [USER] (2026-11-28)
+
+The user asked for COBOL access to Windows-only items such as dialog boxes, and chose the
+design: routines you CALL (`SP-MESSAGE`, `SP-INPUT`, `SP-OPEN-FILE`, `SP-SAVE-FILE`,
+`SP-PICK-FOLDER`, `SP-PICK-LIST`), not new COBOL words, so the grammar stays GnuCOBOL's.
+Each shows the real Windows dialog in the window build and a text version on the console
+screen, so a program using them still builds both ways (no COB2001). They live in the
+runtime as `[CobolProgram]` methods, so the compiler doesn't change. Design: DIALOGS.md.
+Not built yet; open questions listed there.

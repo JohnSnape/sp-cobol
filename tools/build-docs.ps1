@@ -125,6 +125,24 @@ function Format-Syntax([string]$inner) {
     $lines -join "`n"
 }
 
+# <!-- listing samples/forms/X/Program.cbl X.cbl -->: a tested sample's source, shown as-is
+# (no run here: tools\run-forms-tests.ps1 tests it), downloadable under the second name.
+function Get-Listing([string]$rel, [string]$as) {
+    $f = Join-Path $proj $rel
+    if (-not (Test-Path $f)) { throw "listing $rel is missing" }
+    Copy-Item $f (Join-Path $outDir "examples\$as") -Force
+    "<figure class=""example""><figcaption><span>Example</span> <a href=""examples/$as"" download>$as</a></figcaption>" +
+    "<pre class=""cobol""><code>$(Format-Cobol (Read-Text $f))</code></pre></figure>"
+}
+
+# <!-- output samples/forms/X/expected.out Label text -->: a plain text file under a label
+function Get-Output([string]$rel, [string]$label) {
+    $f = Join-Path $proj $rel
+    if (-not (Test-Path $f)) { throw "output $rel is missing" }
+    $t = ((Read-Text $f).Replace("`r`n", "`n").TrimEnd() -split "`n" | ForEach-Object { $_.TrimEnd() } | Where-Object { $_ -notmatch '^rc=' }) -join "`n"
+    "<div class=""out-label"">$(Enc $label)</div><pre class=""output"">$(Enc $t)</pre>"
+}
+
 function Get-Example([string]$name) {
     $cbl = Join-Path $exDir "$name.cbl"
     if (-not (Test-Path $cbl)) { throw "example $name is missing ($cbl)" }
@@ -208,6 +226,8 @@ for ($i = 0; $i -lt $nav.Count; $i++) {
     $p = $pages[$name]; $m = $p.Meta
     $body = $p.Body.Replace('<!-- page-list -->', (Build-PageList))
     $body = [regex]::Replace($body, '<!--\s*example\s+(\S+)\s*-->', { param($x) Get-Example $x.Groups[1].Value })
+    $body = [regex]::Replace($body, '<!--\s*listing\s+(\S+)\s+(\S+)\s*-->', { param($x) Get-Listing $x.Groups[1].Value $x.Groups[2].Value })
+    $body = [regex]::Replace($body, '<!--\s*output\s+(\S+)\s+(.*?)\s*-->', { param($x) Get-Output $x.Groups[1].Value $x.Groups[2].Value })
     $body = [regex]::Replace($body, '(?s)(<pre class="syntax">)(.*?)(</pre>)', { param($x) $x.Groups[1].Value + (Format-Syntax $x.Groups[2].Value) + $x.Groups[3].Value })
 
     $prev = if ($i -gt 0) { $nav[$i - 1].Name } else { $null }

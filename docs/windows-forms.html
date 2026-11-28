@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Windows forms - SP COBOL Reference</title>
+<meta name="description" content="Lay out a Windows form in Visual Studio&#39;s designer, or build one from COBOL, and use every control&#39;s properties as FirstName.Text or SaveButton.Enabled.">
+<script>(function(){try{var t=localStorage.getItem('spcobol-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top">
+  <button class="menu-btn" type="button" aria-label="Show the page list" aria-expanded="false">&#9776;</button>
+  <a class="brand" href="index.html">SP COBOL <span>Language Reference</span></a>
+  <div class="search">
+    <input type="search" id="q" placeholder="Search statements, clauses..." autocomplete="off" aria-label="Search the reference">
+    <ul id="results" hidden></ul>
+  </div>
+  <button class="theme-btn" type="button" aria-label="Switch between light and dark"><span class="sun">&#9728;</span><span class="moon">&#9790;</span></button>
+</header>
+<div class="layout">
+<nav class="side" aria-label="All pages">
+<a class="home" href="index.html">Overview</a>
+<details><summary>Getting started</summary><ul>
+<li><a href="reading-this-reference.html">Reading this reference</a></li>
+<li><a href="source-format.html">Source format</a></li>
+<li><a href="program-structure.html">Program structure</a></li>
+</ul></details>
+<details><summary>Divisions</summary><ul>
+<li><a href="identification-division.html">IDENTIFICATION DIVISION</a></li>
+<li><a href="environment-division.html">ENVIRONMENT DIVISION</a></li>
+<li><a href="data-division.html">DATA DIVISION</a></li>
+<li><a href="procedure-division.html">PROCEDURE DIVISION</a></li>
+</ul></details>
+<details><summary>Data description</summary><ul>
+<li><a href="level-numbers.html">Level numbers</a></li>
+<li><a href="picture.html">PICTURE</a></li>
+<li><a href="usage.html">USAGE</a></li>
+<li><a href="value.html">VALUE</a></li>
+<li><a href="occurs.html">OCCURS</a></li>
+<li><a href="redefines.html">REDEFINES</a></li>
+<li><a href="renames.html">RENAMES</a></li>
+<li><a href="condition-names.html">Condition-names (level 88)</a></li>
+<li><a href="constants.html">Constants (level 78 and CONSTANT)</a></li>
+<li><a href="justified.html">JUSTIFIED</a></li>
+<li><a href="blank-when-zero.html">BLANK WHEN ZERO</a></li>
+<li><a href="sign.html">SIGN</a></li>
+<li><a href="synchronized.html">SYNCHRONIZED</a></li>
+<li><a href="global-external.html">GLOBAL and EXTERNAL</a></li>
+<li><a href="national.html">National data (PIC N)</a></li>
+</ul></details>
+<details><summary>Using data</summary><ul>
+<li><a href="literals.html">Literals</a></li>
+<li><a href="figurative-constants.html">Figurative constants</a></li>
+<li><a href="referring-to-data.html">Referring to data</a></li>
+<li><a href="conditions.html">Conditions</a></li>
+<li><a href="arithmetic-expressions.html">Arithmetic expressions</a></li>
+</ul></details>
+<details><summary>Statements</summary><ul>
+<li><a href="accept.html">ACCEPT</a></li>
+<li><a href="add.html">ADD</a></li>
+<li><a href="alter.html">ALTER</a></li>
+<li><a href="call.html">CALL</a></li>
+<li><a href="cancel.html">CANCEL</a></li>
+<li><a href="close.html">CLOSE</a></li>
+<li><a href="compute.html">COMPUTE</a></li>
+<li><a href="continue.html">CONTINUE</a></li>
+<li><a href="delete.html">DELETE</a></li>
+<li><a href="display.html">DISPLAY</a></li>
+<li><a href="divide.html">DIVIDE</a></li>
+<li><a href="evaluate.html">EVALUATE</a></li>
+<li><a href="exit.html">EXIT</a></li>
+<li><a href="generate.html">GENERATE</a></li>
+<li><a href="go-to.html">GO TO</a></li>
+<li><a href="goback.html">GOBACK</a></li>
+<li><a href="if.html">IF</a></li>
+<li><a href="initialize.html">INITIALIZE</a></li>
+<li><a href="initiate.html">INITIATE</a></li>
+<li><a href="inspect.html">INSPECT</a></li>
+<li><a href="json-generate.html">JSON GENERATE</a></li>
+<li><a href="merge.html">MERGE</a></li>
+<li><a href="move.html">MOVE</a></li>
+<li><a href="multiply.html">MULTIPLY</a></li>
+<li><a href="open.html">OPEN</a></li>
+<li><a href="perform.html">PERFORM</a></li>
+<li><a href="read.html">READ</a></li>
+<li><a href="release.html">RELEASE</a></li>
+<li><a href="return.html">RETURN</a></li>
+<li><a href="rewrite.html">REWRITE</a></li>
+<li><a href="search.html">SEARCH</a></li>
+<li><a href="set.html">SET</a></li>
+<li><a href="sort.html">SORT</a></li>
+<li><a href="start.html">START</a></li>
+<li><a href="stop.html">STOP</a></li>
+<li><a href="string.html">STRING</a></li>
+<li><a href="subtract.html">SUBTRACT</a></li>
+<li><a href="suppress.html">SUPPRESS</a></li>
+<li><a href="terminate.html">TERMINATE</a></li>
+<li><a href="unstring.html">UNSTRING</a></li>
+<li><a href="use.html">USE</a></li>
+<li><a href="write.html">WRITE</a></li>
+<li><a href="xml-generate.html">XML GENERATE</a></li>
+<li><a href="xml-parse.html">XML PARSE</a></li>
+</ul></details>
+<details><summary>Compiler directives</summary><ul>
+<li><a href="copy.html">COPY</a></li>
+<li><a href="replace.html">REPLACE</a></li>
+</ul></details>
+<details open><summary>Topics</summary><ul>
+<li><a href="screen-section.html">SCREEN SECTION</a></li>
+<li><a href="windows-forms.html" class="current" aria-current="page">Windows forms</a></li>
+<li><a href="files.html">Files</a></li>
+<li><a href="file-status.html">FILE STATUS codes</a></li>
+<li><a href="report-writer.html">Report Writer</a></li>
+<li><a href="intrinsic-functions.html">Intrinsic functions</a></li>
+<li><a href="special-registers.html">Special registers</a></li>
+<li><a href="debugging.html">Debugging</a></li>
+<li><a href="differences.html">Differences from GnuCOBOL</a></li>
+<li><a href="not-supported.html">Not supported</a></li>
+</ul></details>
+
+</nav>
+<main id="main">
+<p class="crumb">Topics</p>
+<h1>Windows forms </h1>
+<p class="lede">Lay out a Windows form in Visual Studio&#39;s designer, or build one from COBOL, and use every control&#39;s properties as FirstName.Text or SaveButton.Enabled.</p>
+<p>An SP COBOL program can have real Windows forms, with text boxes, buttons, lists, a
+progress bar and the rest. There are two ways to make a form, and the COBOL that runs it is
+the same for both:</p>
+<ul>
+<li><b>In the designer.</b> Lay the form out in Visual Studio: drag controls from the
+toolbox, set them up in the Properties panel. Each build turns the form into a copybook.</li>
+<li><b>In COBOL.</b> Describe each control in WORKING-STORAGE and the program puts it on
+the form.</li>
+</ul>
+<p>Every property of a control is a COBOL data item, written as
+<code>Control.Property</code>: <code>FirstName.Text</code>, <code>SaveButton.Enabled</code>,
+<code>Progress1.Value</code>. FirstName is the name you gave the control.</p>
+<p>This is an SP COBOL extension; GnuCOBOL has nothing like it. For a DOS-style text screen
+that runs in a console window too, see <a href="screen-section.html">SCREEN SECTION</a>.</p>
+
+<h2>Syntax</h2>
+<pre class="syntax"><span class="fmt">Format 1: run a form</span>
+CALL "SP-FORM-SHOW" USING <var>form-name</var>
+CALL "SP-FORM-WAIT" USING <var>form-name</var>
+CALL "SP-FORM-UPDATE" USING <var>form-name</var>
+CALL "SP-FORM-CLOSE" USING <var>form-name</var>
+
+<span class="fmt">Format 2: put one more control on a form that is showing</span>
+CALL "SP-ADD-CONTROL" USING <var>form-name</var> <var>control-name</var> <var>type-literal</var>
+
+<span class="fmt">Format 3: a property, in the PROCEDURE DIVISION</span>
+<var>control-name</var>.<var>property-name</var>
+<var>control-name-property-name</var></pre>
+
+<h2>Starting a Windows program</h2>
+<p>Make a new project from the <b>COBOL Windows App</b> template, in Visual Studio's New
+Project dialog or with</p>
+<pre>dotnet new cobol-windows -n MyProgram</pre>
+<p>The project has <code>Program.cbl</code> (the COBOL program), <code>Form1.cs</code> (the
+form: double-click it to open the designer) and <code>CobolControls.cs</code> (the controls
+COBOL can use; leave it alone). Press F5 to run it. The template's form has a name box, a
+button, a check box, an answer label and a progress bar, and Program.cbl answers them; it is
+the first example below.</p>
+
+<h2>What it does</h2>
+
+<h3>Properties are data items</h3>
+<p><code>FirstName.Enabled</code> is the data item <code>FIRSTNAME-ENABLED</code>: the control's
+name, a hyphen, and the property's name as the Properties panel shows it. In the PROCEDURE
+DIVISION a dot between two names is turned into that hyphen when the program is compiled, so
+you can write either. Use the hyphen in the DATA DIVISION.</p>
+<pre>    MOVE "N" TO SaveButton.Enabled
+    MOVE "Ada" TO FirstName.Text
+    IF FirstName.Text = SPACES ...
+    MOVE 40 TO Progress1.Value</pre>
+<p>The dot is turned into a hyphen only between two names, outside literals and comments,
+and only when the name before it contains a letter. <code>MOVE A TO B.</code> at the end of a
+sentence, and decimal points such as <code>1.5</code>, are left alone. The dot is not
+<code>Enabled OF FirstName</code> because TEXT, VALUE, LEFT, TOP, SIZE and other property
+names are COBOL reserved words, and can't be data names on their own.</p>
+
+<div class="table-wrap"><table>
+<thead><tr><th>Kind of property</th><th>In COBOL</th><th>Examples</th></tr></thead>
+<tbody>
+<tr><td>Text</td><td><code>PIC X(n)</code></td><td>Text, ImageLocation</td></tr>
+<tr><td>Yes or no</td><td><code>PIC X</code>, <code>Y</code> or <code>N</code></td><td>Enabled, Visible, Checked, ReadOnly</td></tr>
+<tr><td>Number</td><td>a numeric item</td><td>Value, Minimum, Maximum, Left, Top, Width, Height</td></tr>
+<tr><td>Date</td><td><code>PIC 9(8)</code>, YYYYMMDD</td><td>a date picker's Value</td></tr>
+<tr><td>Color</td><td>a color name or <code>#RRGGBB</code> in <code>PIC X</code>, or a
+COBOL color number 0-7 in a numeric item</td><td>ForeColor, BackColor</td></tr>
+<tr><td>A choice from a fixed list</td><td>its name in <code>PIC X</code></td><td>TextAlign, Dock</td></tr>
+<tr><td>Which entry is picked</td><td>a signed number; 0 is the first entry, -1 is none</td><td>SelectedIndex</td></tr>
+<tr><td>A list's entries</td><td>a table, <code>ITEMS</code> with OCCURS, and <code>ITEMCOUNT</code></td><td><code>Colors.Items (2)</code>, <code>Colors.ItemCount</code></td></tr>
+</tbody></table></div>
+<p>Any property a control has can be used, not only the ones the copybook lists: add an item
+named <code>CONTROL-PROPERTY</code> inside the control's group, and it is matched by name
+when the program runs.</p>
+
+<h3>The form is a group</h3>
+<p>The form is an 01 group. It holds the form's own properties, two items that say what the
+user did, and one 05 group per control:</p>
+<pre>       01  FORM1.
+           05  FORM1-TEXT          PIC X(100).
+           05  FORM1-WIDTH         PIC S9(5).
+           05  FORM1-HEIGHT        PIC S9(5).
+           05  FORM1-EVENT         PIC X(16).
+           05  FORM1-SENDER        PIC X(31).
+           05  FIRSTNAME.
+               10  FIRSTNAME-TEXT      PIC X(256).
+               10  FIRSTNAME-ENABLED   PIC X.
+               ...</pre>
+<p>For a form laid out in the designer, <b>the build writes this copybook for you</b>
+(<code>FORM1.cpy</code>, from <code>Form1.Designer.cs</code>) every time it builds, so a
+control added in the designer is in COBOL at the next build. The program says
+<code>COPY FORM1.</code> in WORKING-STORAGE. Don't edit the copybook; change the form.</p>
+
+<h3>The event loop</h3>
+<p>A Windows program waits for the user. The COBOL program does that in a loop: wait,
+look at what happened, answer it, wait again.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>CALL</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>SP-FORM-SHOW</code> form</td><td>Creates the form and shows it. If the project
+has a designed form of that name, that is the one shown; otherwise it is an empty form the
+program fills. A property that is still blank or zero in COBOL takes the designer's value;
+any other is sent to the form.</td></tr>
+<tr><td><code>SP-FORM-WAIT</code> form</td><td>Sends the properties the program changed to
+the form, waits until the user does something, then copies every property back into COBOL and
+sets <code>FORM-EVENT</code> and <code>FORM-SENDER</code>.</td></tr>
+<tr><td><code>SP-FORM-UPDATE</code> form</td><td>Sends the changes now, without waiting. Use
+it to move a progress bar during a long job.</td></tr>
+<tr><td><code>SP-FORM-CLOSE</code> form</td><td>Closes the form.</td></tr>
+<tr><td><code>SP-ADD-CONTROL</code> form control type</td><td>Puts one more control on a
+form that is showing. <code>type</code> is its class name (<code>"TextBox"</code>,
+<code>"Label"</code>, <code>"ProgressBar"</code> ...), its name is the name of the COBOL
+group, and its properties come from that group.</td></tr>
+</tbody></table></div>
+<p><code>FORM-SENDER</code> is the name of the control the user used, in capitals
+(<code>"HELLOBUTTON"</code>), or the form's own name. <code>FORM-EVENT</code> is one of:</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Event</th><th>When</th></tr></thead>
+<tbody>
+<tr><td><code>CLICK</code></td><td>a button, check box, option button, link, menu item or picture was clicked</td></tr>
+<tr><td><code>CHANGE</code></td><td>a different entry was picked in a list or combo box, or a number box, slider, date or tab changed</td></tr>
+<tr><td><code>DOUBLE-CLICK</code></td><td>an entry in a list was double-clicked</td></tr>
+<tr><td><code>ENTER</code></td><td>Enter was pressed in a text box</td></tr>
+<tr><td><code>CLOSE</code></td><td>the user closed the form. It stays open until the program
+calls SP-FORM-CLOSE, so the program can ask "Save changes?" first.</td></tr>
+</tbody></table></div>
+
+<h3>Building a form in COBOL</h3>
+<p>Without the designer, write the groups yourself. Give each control an item
+<code>CONTROL-TYPE</code> holding its class name, and the properties you want, with VALUE
+clauses for where it goes. <code>SP-FORM-SHOW</code> creates each control whose group has a
+TYPE item. Controls the program decides on later can be added with
+<code>SP-ADD-CONTROL</code>. A form built this way is the second example below.</p>
+
+<h3>The controls</h3>
+<p>The toolbox's tab named after your project holds the controls COBOL can use. The
+copybook gives each one its own properties, plus Enabled, Visible, Left, Top, Width,
+Height, ForeColor and BackColor:</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Control</th><th>Its own properties in the copybook</th></tr></thead>
+<tbody>
+<tr><td>TextBox, MaskedTextBox</td><td>Text <code>X(256)</code>, ReadOnly</td></tr>
+<tr><td>RichTextBox</td><td>Text <code>X(4000)</code>, ReadOnly</td></tr>
+<tr><td>Label, Button, LinkLabel, GroupBox</td><td>Text</td></tr>
+<tr><td>CheckBox, RadioButton</td><td>Text, Checked</td></tr>
+<tr><td>ListBox, CheckedListBox</td><td>Items (100 entries of 60), ItemCount, SelectedIndex</td></tr>
+<tr><td>ComboBox</td><td>Text, Items, ItemCount, SelectedIndex</td></tr>
+<tr><td>NumericUpDown</td><td>Value, Minimum, Maximum, with 4 decimals</td></tr>
+<tr><td>TrackBar, ProgressBar</td><td>Value, Minimum, Maximum</td></tr>
+<tr><td>DateTimePicker</td><td>Value (YYYYMMDD)</td></tr>
+<tr><td>MonthCalendar</td><td>SelectionStart (YYYYMMDD)</td></tr>
+<tr><td>PictureBox</td><td>ImageLocation (a file name)</td></tr>
+<tr><td>TabControl</td><td>SelectedIndex</td></tr>
+<tr><td>Panel, tab pages</td><td>placement only</td></tr>
+<tr><td>MenuStrip, StatusStrip</td><td>Visible; each menu item has Text, Enabled, Visible, Checked</td></tr>
+</tbody></table></div>
+<p>A progress bar can sit on the form like any other control, as in the examples. For one
+that pops up over the program while it works, use <code>SP-PROGRESS</code> instead (see
+<a href="https://github.com/JohnSnape/sp-cobol/blob/main/CONTROLS.md">CONTROLS.md</a>, which
+also has message boxes, file dialogs and pick lists you can CALL without a form).</p>
+
+<h2>Examples</h2>
+<p>These programs are run by a test script that plays the user's part each time the
+program waits: it types into text boxes, clicks controls and closes the form, and checks
+properties. The script and what the run printed are shown under each program.</p>
+
+<h3>The COBOL Windows App template</h3>
+<p>The form (Form1, laid out in the designer) has a text box FirstName, a button
+HelloButton, a check box Shout, a label Answer and a progress bar Progress1. The build wrote
+FORM1.cpy from it; Program.cbl only says <code>COPY FORM1.</code></p>
+<figure class="example"><figcaption><span>Example</span> <a href="examples/HELLOWIN.cbl" download>HELLOWIN.cbl</a></figcaption><pre class="cobol"><code><span class="seq">000010</span><span class="com">*&gt;----------------------------------------------------------------</span>
+<span class="seq">000020</span><span class="com">*&gt; Your first COBOL Windows program.</span>
+<span class="seq">000030</span><span class="com">*&gt;</span>
+<span class="seq">000040</span><span class="com">*&gt; The window is Form1: double-click Form1.cs in Solution Explorer</span>
+<span class="seq">000050</span><span class="com">*&gt; to lay it out with the toolbox and the Properties panel. Every</span>
+<span class="seq">000060</span><span class="com">*&gt; build writes FORM1.cpy from it, so this program can use each</span>
+<span class="seq">000070</span><span class="com">*&gt; control&#39;s properties as Control.Property, e.g. FirstName.Text.</span>
+<span class="seq">000080</span><span class="com">*&gt;</span>
+<span class="seq">000090</span><span class="com">*&gt; Press F5 to run it.</span>
+<span class="seq">000100</span><span class="com">*&gt;</span>
+<span class="seq">000110</span><span class="com">*&gt; Layout reminder (fixed format): columns 1-6 are the sequence</span>
+<span class="seq">000120</span><span class="com">*&gt; number (000010, 000020, ... by tens, so new lines fit between),</span>
+<span class="seq">000130</span><span class="com">*&gt; column 7 is &#39;*&#39; for a comment, code goes in columns 8-72.</span>
+<span class="seq">000140</span><span class="com">*&gt;----------------------------------------------------------------</span>
+<span class="seq">000150</span> <span class="kw">IDENTIFICATION</span> <span class="kw">DIVISION</span>.
+<span class="seq">000160</span> <span class="kw">PROGRAM-ID</span>. HELLOWIN.
+<span class="seq">000170</span>
+<span class="seq">000180</span> <span class="kw">DATA</span> <span class="kw">DIVISION</span>.
+<span class="seq">000190</span> <span class="kw">WORKING-STORAGE</span> <span class="kw">SECTION</span>.
+<span class="seq">000200</span><span class="com">*&gt; the form and all its controls, written by the build</span>
+<span class="seq">000210</span>     <span class="kw">COPY</span> FORM1.
+<span class="seq">000220</span> 01  WS-STEP                 PIC 999.
+<span class="seq">000230</span>
+<span class="seq">000240</span> <span class="kw">PROCEDURE</span> <span class="kw">DIVISION</span>.
+<span class="seq">000250</span> MAIN-PARA.
+<span class="seq">000260</span>     <span class="kw">CALL</span> <span class="str">&quot;SP-FORM-SHOW&quot;</span> USING FORM1
+<span class="seq">000270</span><span class="com">*&gt;   Answer each thing the user does, until they close the window</span>
+<span class="seq">000280</span>     <span class="kw">PERFORM</span> UNTIL Form1.Event = <span class="str">&quot;CLOSE&quot;</span>
+<span class="seq">000290</span>         <span class="kw">CALL</span> <span class="str">&quot;SP-FORM-WAIT&quot;</span> USING FORM1
+<span class="seq">000300</span>         <span class="kw">EVALUATE</span> Form1.Sender ALSO Form1.Event
+<span class="seq">000310</span>             <span class="kw">WHEN</span> <span class="str">&quot;HELLOBUTTON&quot;</span> ALSO <span class="str">&quot;CLICK&quot;</span>
+<span class="seq">000320</span>                 <span class="kw">PERFORM</span> SAY-HELLO
+<span class="seq">000330</span>             <span class="kw">WHEN</span> <span class="str">&quot;FIRSTNAME&quot;</span> ALSO <span class="str">&quot;ENTER&quot;</span>
+<span class="seq">000340</span>                 <span class="kw">PERFORM</span> SAY-HELLO
+<span class="seq">000350</span>         <span class="kw">END-EVALUATE</span>
+<span class="seq">000360</span>     <span class="kw">END-PERFORM</span>
+<span class="seq">000370</span>     <span class="kw">CALL</span> <span class="str">&quot;SP-FORM-CLOSE&quot;</span> USING FORM1
+<span class="seq">000380</span>     <span class="kw">STOP</span> <span class="kw">RUN</span>.
+<span class="seq">000390</span>
+<span class="seq">000400</span> SAY-HELLO.
+<span class="seq">000410</span>     <span class="kw">IF</span> FirstName.Text = SPACES
+<span class="seq">000420</span>         <span class="kw">MOVE</span> <span class="str">&quot;Please type your name first.&quot;</span> TO Answer.Text
+<span class="seq">000430</span>     <span class="kw">ELSE</span>
+<span class="seq">000440</span><span class="com">*&gt;       a little work, to show the progress bar on the form</span>
+<span class="seq">000450</span>         <span class="kw">PERFORM</span> VARYING WS-STEP FROM 0 BY 20 UNTIL WS-STEP &gt; 100
+<span class="seq">000460</span>             <span class="kw">MOVE</span> WS-STEP TO Progress1.Value
+<span class="seq">000470</span>             <span class="kw">CALL</span> <span class="str">&quot;SP-FORM-UPDATE&quot;</span> USING FORM1
+<span class="seq">000480</span>         <span class="kw">END-PERFORM</span>
+<span class="seq">000490</span>         <span class="kw">STRING</span> <span class="str">&quot;Hello, &quot;</span> DELIMITED SIZE
+<span class="seq">000500</span>                FirstName.Text DELIMITED <span class="str">&quot;  &quot;</span>
+<span class="seq">000510</span>                <span class="str">&quot;!&quot;</span> DELIMITED SIZE
+<span class="seq">000520</span>             INTO Answer.Text
+<span class="seq">000530</span>         <span class="kw">IF</span> Shout.Checked = <span class="str">&quot;Y&quot;</span>
+<span class="seq">000540</span>             <span class="kw">MOVE</span> FUNCTION UPPER-CASE (Answer.Text) TO Answer.Text
+<span class="seq">000550</span>         <span class="kw">END-IF</span>
+<span class="seq">000560</span>     <span class="kw">END-IF</span>.</code></pre></figure>
+<div class="out-label">What the test script did</div><pre class="output">SET FirstName.Text Ada
+CLICK Shout
+CLICK HelloButton
+EXPECT Answer.Text HELLO, ADA!
+EXPECT Progress1.Value 100
+SET FirstName.Text
+ENTER FirstName
+EXPECT Answer.Text Please type your name first.
+CLOSE</pre>
+<div class="out-label">What the run printed</div><pre class="output">PASS  Answer.Text = [HELLO, ADA!]
+PASS  Progress1.Value = [100]
+PASS  Answer.Text = [Please type your name first.]</pre>
+<p>"Ada" was typed, Shout ticked and the button clicked: the progress bar ran to 100 and
+the answer came out in capitals. Then the name box was emptied and Enter pressed in it,
+which is the ENTER event, so the program asked for a name.</p>
+
+<h3>A form built by the program</h3>
+<p>No designer here. Each control is a group with a TYPE item; the Label NOTE1 has none, so
+it is added afterwards with SP-ADD-CONTROL. The program uses both spellings of a property:
+<code>SAVEBUTTON-ENABLED</code> and <code>SaveButton.Enabled</code> are the same item.</p>
+<figure class="example"><figcaption><span>Example</span> <a href="examples/PROGFORM.cbl" download>PROGFORM.cbl</a></figcaption><pre class="cobol"><code><span class="seq">000010</span> <span class="kw">IDENTIFICATION</span> <span class="kw">DIVISION</span>.
+<span class="seq">000020</span> <span class="kw">PROGRAM-ID</span>. PROGFORM.
+<span class="seq">000030</span><span class="com">* A Windows form built by the program itself: each control is a</span>
+<span class="seq">000040</span><span class="com">* group naming its type (NAME-TYPE); its properties are items</span>
+<span class="seq">000050</span><span class="com">* named CONTROL-PROPERTY. Driven by PROGFORM.forms in the tests.</span>
+<span class="seq">000060</span> <span class="kw">DATA</span> <span class="kw">DIVISION</span>.
+<span class="seq">000070</span> <span class="kw">WORKING-STORAGE</span> <span class="kw">SECTION</span>.
+<span class="seq">000080</span> 01  MAIN-FORM.
+<span class="seq">000090</span>     05  MAIN-FORM-TEXT        PIC X(40) VALUE <span class="str">&quot;Sign in&quot;</span>.
+<span class="seq">000100</span>     05  MAIN-FORM-WIDTH       PIC S9(5) VALUE 360.
+<span class="seq">000110</span>     05  MAIN-FORM-HEIGHT      PIC S9(5) VALUE 300.
+<span class="seq">000120</span>     05  MAIN-FORM-EVENT       PIC X(16).
+<span class="seq">000130</span>     05  MAIN-FORM-SENDER      PIC X(31).
+<span class="seq">000140</span>     05  FIRSTNAME.
+<span class="seq">000150</span>         10  FIRSTNAME-TYPE    PIC X(20) VALUE <span class="str">&quot;TextBox&quot;</span>.
+<span class="seq">000160</span>         10  FIRSTNAME-TEXT    PIC X(30).
+<span class="seq">000170</span>         10  FIRSTNAME-LEFT    PIC S9(5) VALUE 20.
+<span class="seq">000180</span>         10  FIRSTNAME-TOP     PIC S9(5) VALUE 20.
+<span class="seq">000190</span>         10  FIRSTNAME-WIDTH   PIC S9(5) VALUE 200.
+<span class="seq">000200</span>     05  COLORS.
+<span class="seq">000210</span>         10  COLORS-TYPE       PIC X(20) VALUE <span class="str">&quot;ListBox&quot;</span>.
+<span class="seq">000220</span>         10  COLORS-ITEMS      PIC X(10) OCCURS 3.
+<span class="seq">000230</span>         10  COLORS-ITEMCOUNT  PIC 99 VALUE 3.
+<span class="seq">000240</span>         10  COLORS-SELECTEDINDEX PIC S9(3).
+<span class="seq">000250</span>         10  COLORS-LEFT       PIC S9(5) VALUE 20.
+<span class="seq">000260</span>         10  COLORS-TOP        PIC S9(5) VALUE 60.
+<span class="seq">000270</span>     05  AGREE.
+<span class="seq">000280</span>         10  AGREE-TYPE        PIC X(20) VALUE <span class="str">&quot;CheckBox&quot;</span>.
+<span class="seq">000290</span>         10  AGREE-TEXT        PIC X(20) VALUE <span class="str">&quot;I agree&quot;</span>.
+<span class="seq">000300</span>         10  AGREE-CHECKED     PIC X.
+<span class="seq">000310</span>         10  AGREE-LEFT        PIC S9(5) VALUE 20.
+<span class="seq">000320</span>         10  AGREE-TOP         PIC S9(5) VALUE 150.
+<span class="seq">000330</span>     05  SAVEBUTTON.
+<span class="seq">000340</span>         10  SAVEBUTTON-TYPE   PIC X(20) VALUE <span class="str">&quot;Button&quot;</span>.
+<span class="seq">000350</span>         10  SAVEBUTTON-TEXT   PIC X(20) VALUE <span class="str">&quot;Save&quot;</span>.
+<span class="seq">000360</span>         10  SAVEBUTTON-ENABLED PIC X VALUE <span class="str">&quot;Y&quot;</span>.
+<span class="seq">000370</span>         10  SAVEBUTTON-LEFT   PIC S9(5) VALUE 20.
+<span class="seq">000380</span>         10  SAVEBUTTON-TOP    PIC S9(5) VALUE 180.
+<span class="seq">000390</span>     05  PROGRESS1.
+<span class="seq">000400</span>         10  PROGRESS1-TYPE    PIC X(20) VALUE <span class="str">&quot;ProgressBar&quot;</span>.
+<span class="seq">000410</span>         10  PROGRESS1-VALUE   PIC S9(5).
+<span class="seq">000420</span>         10  PROGRESS1-LEFT    PIC S9(5) VALUE 20.
+<span class="seq">000430</span>         10  PROGRESS1-TOP     PIC S9(5) VALUE 220.
+<span class="seq">000440</span>     05  NOTE1.
+<span class="seq">000450</span>         10  NOTE1-TEXT        PIC X(30) VALUE <span class="str">&quot;added later&quot;</span>.
+<span class="seq">000460</span>         10  NOTE1-LEFT        PIC S9(5) VALUE 120.
+<span class="seq">000470</span>         10  NOTE1-TOP         PIC S9(5) VALUE 180.
+<span class="seq">000480</span> 01  I                         PIC 999.
+<span class="seq">000490</span> <span class="kw">PROCEDURE</span> <span class="kw">DIVISION</span>.
+<span class="seq">000500</span> MAIN-PARA.
+<span class="seq">000510</span>     <span class="kw">MOVE</span> <span class="str">&quot;RED&quot;</span> TO COLORS-ITEMS (1)
+<span class="seq">000520</span>     <span class="kw">MOVE</span> <span class="str">&quot;GREEN&quot;</span> TO COLORS-ITEMS (2)
+<span class="seq">000530</span>     <span class="kw">MOVE</span> <span class="str">&quot;BLUE&quot;</span> TO COLORS-ITEMS (3)
+<span class="seq">000540</span>     <span class="kw">CALL</span> <span class="str">&quot;SP-FORM-SHOW&quot;</span> USING MAIN-FORM
+<span class="seq">000550</span>     <span class="kw">DISPLAY</span> <span class="str">&quot;SHOWN &quot;</span> RETURN-CODE <span class="str">&quot; SEL &quot;</span> COLORS-SELECTEDINDEX
+<span class="seq">000560</span>     <span class="kw">CALL</span> <span class="str">&quot;SP-ADD-CONTROL&quot;</span> USING MAIN-FORM NOTE1 <span class="str">&quot;Label&quot;</span>
+<span class="seq">000570</span>     <span class="kw">DISPLAY</span> <span class="str">&quot;ADDED &quot;</span> RETURN-CODE
+<span class="seq">000580</span>     <span class="kw">PERFORM</span> UNTIL MAIN-FORM-EVENT = <span class="str">&quot;CLOSE&quot;</span>
+<span class="seq">000590</span>         <span class="kw">CALL</span> <span class="str">&quot;SP-FORM-WAIT&quot;</span> USING MAIN-FORM
+<span class="seq">000600</span>         <span class="kw">DISPLAY</span> <span class="str">&quot;EVENT &quot;</span> MAIN-FORM-EVENT <span class="str">&quot; &quot;</span> MAIN-FORM-SENDER
+<span class="seq">000610</span>         <span class="kw">EVALUATE</span> MAIN-FORM-SENDER ALSO MAIN-FORM-EVENT
+<span class="seq">000620</span>             <span class="kw">WHEN</span> <span class="str">&quot;COLORS&quot;</span> ALSO <span class="str">&quot;CHANGE&quot;</span>
+<span class="seq">000630</span>                 <span class="kw">DISPLAY</span> <span class="str">&quot;  COLOR &quot;</span> COLORS-SELECTEDINDEX <span class="str">&quot; &quot;</span>
+<span class="seq">000640</span>                     COLORS-ITEMS (COLORS-SELECTEDINDEX + 1)
+<span class="seq">000650</span>             <span class="kw">WHEN</span> <span class="str">&quot;AGREE&quot;</span> ALSO <span class="str">&quot;CLICK&quot;</span>
+<span class="seq">000660</span>                 <span class="kw">DISPLAY</span> <span class="str">&quot;  AGREE &quot;</span> AGREE-CHECKED
+<span class="seq">000670</span>             <span class="kw">WHEN</span> <span class="str">&quot;SAVEBUTTON&quot;</span> ALSO <span class="str">&quot;CLICK&quot;</span>
+<span class="seq">000680</span>                 <span class="kw">DISPLAY</span> <span class="str">&quot;  SAVE [&quot;</span> FirstName.Text <span class="str">&quot;]&quot;</span>
+<span class="seq">000690</span>                 <span class="kw">PERFORM</span> VARYING I FROM 0 BY 25 UNTIL I &gt; 100
+<span class="seq">000700</span>                     <span class="kw">MOVE</span> I TO PROGRESS1-VALUE
+<span class="seq">000710</span>                     <span class="kw">CALL</span> <span class="str">&quot;SP-FORM-UPDATE&quot;</span> USING MAIN-FORM
+<span class="seq">000720</span>                 <span class="kw">END-PERFORM</span>
+<span class="seq">000730</span>                 <span class="kw">MOVE</span> <span class="str">&quot;N&quot;</span> TO SaveButton.Enabled
+<span class="seq">000740</span>                 <span class="kw">MOVE</span> <span class="str">&quot;Saved&quot;</span> TO Main-Form.Text
+<span class="seq">000750</span>         <span class="kw">END-EVALUATE</span>
+<span class="seq">000760</span>     <span class="kw">END-PERFORM</span>
+<span class="seq">000770</span>     <span class="kw">DISPLAY</span> <span class="str">&quot;LAST: SAVE ENABLED &quot;</span> SAVEBUTTON-ENABLED
+<span class="seq">000780</span>         <span class="str">&quot; PROGRESS &quot;</span> PROGRESS1-VALUE <span class="str">&quot; TITLE &quot;</span> MAIN-FORM-TEXT
+<span class="seq">000790</span>     <span class="kw">CALL</span> <span class="str">&quot;SP-FORM-CLOSE&quot;</span> USING MAIN-FORM
+<span class="seq">000800</span>     <span class="kw">STOP</span> <span class="kw">RUN</span>.</code></pre></figure>
+<div class="out-label">What the test script did</div><pre class="output">SET FIRSTNAME.Text Ada Lovelace
+SET COLORS.SelectedIndex 1
+CLICK AGREE
+CLICK SAVEBUTTON
+CLOSE</pre>
+<div class="out-label">What the run printed</div><pre class="output">SHOWN +000000000 SEL -001
+ADDED +000000000
+EVENT CHANGE           COLORS
+  COLOR +001 GREEN
+EVENT CLICK            AGREE
+  AGREE Y
+EVENT CLICK            SAVEBUTTON
+  SAVE [Ada Lovelace                  ]
+EVENT CLOSE            MAIN-FORM
+LAST: SAVE ENABLED N PROGRESS +00100 TITLE Saved</pre>
+<p>Before anything is picked, the list's SelectedIndex is -1. Picking the second color is a
+CHANGE event with SelectedIndex 1, which is entry 2 of the COBOL table, hence the
+<code>+ 1</code>. Clicking Save ran the progress bar, turned the button off and changed the
+form's title; the last line shows those values read back after the user closed the form.</p>
+
+<h2>SP COBOL notes</h2>
+<p>The toolbox shows the COBOL controls in a tab named after your project, because they are
+defined in your project's CobolControls.cs. The forms ask Visual Studio to grey out every
+other control. Whether it does this has not been checked yet: if the standard tabs are still
+usable, keep to your project's tab.</p>
+<p>A control the copybook can't describe gets warning COB2002 at build time: a Timer, for
+example. It stays on the form, but the program can't reach it. A DataGridView, ListView or
+TreeView gets only its placement (Enabled, Visible, Left, Top ...); to show or edit a table,
+CALL <code>SP-VIEW-TABLE</code> or <code>SP-EDIT-TABLE</code> (CONTROLS.md).</p>
+<p>Everything a program does to the form happens when it calls SP-FORM-WAIT or
+SP-FORM-UPDATE. A MOVE to a property changes the COBOL item only, until then.</p>
+<p>A program can have SCREEN SECTION screens and forms at the same time; the DOS-style text
+window opens only when a screen is first shown, so a program with only forms has no empty
+text window.</p>
+<p>To test a forms program without a person, set the environment variable
+<code>COB_FORMS_SCRIPT</code> to a file of lines <code>SET name.Property value</code>,
+<code>CLICK name</code>, <code>ENTER name</code>, <code>CLOSE</code> and
+<code>EXPECT name.Property value</code> (prints PASS or FAIL); lines starting with <code>#</code> are
+comments. While the program waits in SP-FORM-WAIT, lines are played one after another until
+one of them causes an event: a CLICK, an ENTER, a CLOSE, or a SET that picks a list entry.
+The forms stay off the screen, and DISPLAY output goes to the console as usual.</p>
+
+<h2>See also</h2>
+<p><a href="screen-section.html">SCREEN SECTION</a>, <a href="call.html">CALL</a>,
+<a href="copy.html">COPY</a>, <a href="debugging.html">Debugging</a>,
+<a href="https://github.com/JohnSnape/sp-cobol/blob/main/FORMS.md">FORMS.md</a> (the
+design).</p>
+
+<nav class="prevnext" aria-label="Previous and next page"><a class="prev" href="screen-section.html">&larr; SCREEN SECTION</a><a class="next" href="files.html">Files &rarr;</a></nav>
+<footer><p>SP COBOL is free software: <a href="https://github.com/JohnSnape/sp-cobol">github.com/JohnSnape/sp-cobol</a>. Every example on these pages is compiled and run by <code>tools/check-doc-examples.ps1</code>, and its output is compared with GnuCOBOL 3.2.</p></footer>
+</main>
+</div>
+<script src="assets/site.js"></script>
+</body>
+</html>

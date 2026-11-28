@@ -1,0 +1,218 @@
+title: Windows forms
+summary: Lay out a Windows form in Visual Studio's designer, or build one from COBOL, and use every control's properties as FirstName.Text or SaveButton.Enabled.
+keywords: Windows forms form designer toolbox Properties panel drag drop controls TextBox Button Label CheckBox RadioButton ListBox ComboBox ProgressBar progress bar DateTimePicker NumericUpDown TrackBar TabControl MenuStrip StatusStrip PictureBox GroupBox Panel SP-FORM-SHOW SP-FORM-WAIT SP-FORM-UPDATE SP-FORM-CLOSE SP-ADD-CONTROL FORM1.cpy copybook Control.Property event CLICK CHANGE ENTER CLOSE DOUBLE-CLICK cobol-windows COBOL Windows App COB_FORMS_SCRIPT COB2002
+---
+<p>An SP COBOL program can have real Windows forms, with text boxes, buttons, lists, a
+progress bar and the rest. There are two ways to make a form, and the COBOL that runs it is
+the same for both:</p>
+<ul>
+<li><b>In the designer.</b> Lay the form out in Visual Studio: drag controls from the
+toolbox, set them up in the Properties panel. Each build turns the form into a copybook.</li>
+<li><b>In COBOL.</b> Describe each control in WORKING-STORAGE and the program puts it on
+the form.</li>
+</ul>
+<p>Every property of a control is a COBOL data item, written as
+<code>Control.Property</code>: <code>FirstName.Text</code>, <code>SaveButton.Enabled</code>,
+<code>Progress1.Value</code>. FirstName is the name you gave the control.</p>
+<p>This is an SP COBOL extension; GnuCOBOL has nothing like it. For a DOS-style text screen
+that runs in a console window too, see <a href="screen-section.html">SCREEN SECTION</a>.</p>
+
+<h2>Syntax</h2>
+<pre class="syntax">Format 1: run a form
+CALL "SP-FORM-SHOW" USING form-name
+CALL "SP-FORM-WAIT" USING form-name
+CALL "SP-FORM-UPDATE" USING form-name
+CALL "SP-FORM-CLOSE" USING form-name
+
+Format 2: put one more control on a form that is showing
+CALL "SP-ADD-CONTROL" USING form-name control-name type-literal
+
+Format 3: a property, in the PROCEDURE DIVISION
+control-name.property-name
+control-name-property-name</pre>
+
+<h2>Starting a Windows program</h2>
+<p>Make a new project from the <b>COBOL Windows App</b> template, in Visual Studio's New
+Project dialog or with</p>
+<pre>dotnet new cobol-windows -n MyProgram</pre>
+<p>The project has <code>Program.cbl</code> (the COBOL program), <code>Form1.cs</code> (the
+form: double-click it to open the designer) and <code>CobolControls.cs</code> (the controls
+COBOL can use; leave it alone). Press F5 to run it. The template's form has a name box, a
+button, a check box, an answer label and a progress bar, and Program.cbl answers them; it is
+the first example below.</p>
+
+<h2>What it does</h2>
+
+<h3>Properties are data items</h3>
+<p><code>FirstName.Enabled</code> is the data item <code>FIRSTNAME-ENABLED</code>: the control's
+name, a hyphen, and the property's name as the Properties panel shows it. In the PROCEDURE
+DIVISION a dot between two names is turned into that hyphen when the program is compiled, so
+you can write either. Use the hyphen in the DATA DIVISION.</p>
+<pre>    MOVE "N" TO SaveButton.Enabled
+    MOVE "Ada" TO FirstName.Text
+    IF FirstName.Text = SPACES ...
+    MOVE 40 TO Progress1.Value</pre>
+<p>The dot is turned into a hyphen only between two names, outside literals and comments,
+and only when the name before it contains a letter. <code>MOVE A TO B.</code> at the end of a
+sentence, and decimal points such as <code>1.5</code>, are left alone. The dot is not
+<code>Enabled OF FirstName</code> because TEXT, VALUE, LEFT, TOP, SIZE and other property
+names are COBOL reserved words, and can't be data names on their own.</p>
+
+<div class="table-wrap"><table>
+<thead><tr><th>Kind of property</th><th>In COBOL</th><th>Examples</th></tr></thead>
+<tbody>
+<tr><td>Text</td><td><code>PIC X(n)</code></td><td>Text, ImageLocation</td></tr>
+<tr><td>Yes or no</td><td><code>PIC X</code>, <code>Y</code> or <code>N</code></td><td>Enabled, Visible, Checked, ReadOnly</td></tr>
+<tr><td>Number</td><td>a numeric item</td><td>Value, Minimum, Maximum, Left, Top, Width, Height</td></tr>
+<tr><td>Date</td><td><code>PIC 9(8)</code>, YYYYMMDD</td><td>a date picker's Value</td></tr>
+<tr><td>Color</td><td>a color name or <code>#RRGGBB</code> in <code>PIC X</code>, or a
+COBOL color number 0-7 in a numeric item</td><td>ForeColor, BackColor</td></tr>
+<tr><td>A choice from a fixed list</td><td>its name in <code>PIC X</code></td><td>TextAlign, Dock</td></tr>
+<tr><td>Which entry is picked</td><td>a signed number; 0 is the first entry, -1 is none</td><td>SelectedIndex</td></tr>
+<tr><td>A list's entries</td><td>a table, <code>ITEMS</code> with OCCURS, and <code>ITEMCOUNT</code></td><td><code>Colors.Items (2)</code>, <code>Colors.ItemCount</code></td></tr>
+</tbody></table></div>
+<p>Any property a control has can be used, not only the ones the copybook lists: add an item
+named <code>CONTROL-PROPERTY</code> inside the control's group, and it is matched by name
+when the program runs.</p>
+
+<h3>The form is a group</h3>
+<p>The form is an 01 group. It holds the form's own properties, two items that say what the
+user did, and one 05 group per control:</p>
+<pre>       01  FORM1.
+           05  FORM1-TEXT          PIC X(100).
+           05  FORM1-WIDTH         PIC S9(5).
+           05  FORM1-HEIGHT        PIC S9(5).
+           05  FORM1-EVENT         PIC X(16).
+           05  FORM1-SENDER        PIC X(31).
+           05  FIRSTNAME.
+               10  FIRSTNAME-TEXT      PIC X(256).
+               10  FIRSTNAME-ENABLED   PIC X.
+               ...</pre>
+<p>For a form laid out in the designer, <b>the build writes this copybook for you</b>
+(<code>FORM1.cpy</code>, from <code>Form1.Designer.cs</code>) every time it builds, so a
+control added in the designer is in COBOL at the next build. The program says
+<code>COPY FORM1.</code> in WORKING-STORAGE. Don't edit the copybook; change the form.</p>
+
+<h3>The event loop</h3>
+<p>A Windows program waits for the user. The COBOL program does that in a loop: wait,
+look at what happened, answer it, wait again.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>CALL</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>SP-FORM-SHOW</code> form</td><td>Creates the form and shows it. If the project
+has a designed form of that name, that is the one shown; otherwise it is an empty form the
+program fills. A property that is still blank or zero in COBOL takes the designer's value;
+any other is sent to the form.</td></tr>
+<tr><td><code>SP-FORM-WAIT</code> form</td><td>Sends the properties the program changed to
+the form, waits until the user does something, then copies every property back into COBOL and
+sets <code>FORM-EVENT</code> and <code>FORM-SENDER</code>.</td></tr>
+<tr><td><code>SP-FORM-UPDATE</code> form</td><td>Sends the changes now, without waiting. Use
+it to move a progress bar during a long job.</td></tr>
+<tr><td><code>SP-FORM-CLOSE</code> form</td><td>Closes the form.</td></tr>
+<tr><td><code>SP-ADD-CONTROL</code> form control type</td><td>Puts one more control on a
+form that is showing. <code>type</code> is its class name (<code>"TextBox"</code>,
+<code>"Label"</code>, <code>"ProgressBar"</code> ...), its name is the name of the COBOL
+group, and its properties come from that group.</td></tr>
+</tbody></table></div>
+<p><code>FORM-SENDER</code> is the name of the control the user used, in capitals
+(<code>"HELLOBUTTON"</code>), or the form's own name. <code>FORM-EVENT</code> is one of:</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Event</th><th>When</th></tr></thead>
+<tbody>
+<tr><td><code>CLICK</code></td><td>a button, check box, option button, link, menu item or picture was clicked</td></tr>
+<tr><td><code>CHANGE</code></td><td>a different entry was picked in a list or combo box, or a number box, slider, date or tab changed</td></tr>
+<tr><td><code>DOUBLE-CLICK</code></td><td>an entry in a list was double-clicked</td></tr>
+<tr><td><code>ENTER</code></td><td>Enter was pressed in a text box</td></tr>
+<tr><td><code>CLOSE</code></td><td>the user closed the form. It stays open until the program
+calls SP-FORM-CLOSE, so the program can ask "Save changes?" first.</td></tr>
+</tbody></table></div>
+
+<h3>Building a form in COBOL</h3>
+<p>Without the designer, write the groups yourself. Give each control an item
+<code>CONTROL-TYPE</code> holding its class name, and the properties you want, with VALUE
+clauses for where it goes. <code>SP-FORM-SHOW</code> creates each control whose group has a
+TYPE item. Controls the program decides on later can be added with
+<code>SP-ADD-CONTROL</code>. A form built this way is the second example below.</p>
+
+<h3>The controls</h3>
+<p>The toolbox's tab named after your project holds the controls COBOL can use. The
+copybook gives each one its own properties, plus Enabled, Visible, Left, Top, Width,
+Height, ForeColor and BackColor:</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Control</th><th>Its own properties in the copybook</th></tr></thead>
+<tbody>
+<tr><td>TextBox, MaskedTextBox</td><td>Text <code>X(256)</code>, ReadOnly</td></tr>
+<tr><td>RichTextBox</td><td>Text <code>X(4000)</code>, ReadOnly</td></tr>
+<tr><td>Label, Button, LinkLabel, GroupBox</td><td>Text</td></tr>
+<tr><td>CheckBox, RadioButton</td><td>Text, Checked</td></tr>
+<tr><td>ListBox, CheckedListBox</td><td>Items (100 entries of 60), ItemCount, SelectedIndex</td></tr>
+<tr><td>ComboBox</td><td>Text, Items, ItemCount, SelectedIndex</td></tr>
+<tr><td>NumericUpDown</td><td>Value, Minimum, Maximum, with 4 decimals</td></tr>
+<tr><td>TrackBar, ProgressBar</td><td>Value, Minimum, Maximum</td></tr>
+<tr><td>DateTimePicker</td><td>Value (YYYYMMDD)</td></tr>
+<tr><td>MonthCalendar</td><td>SelectionStart (YYYYMMDD)</td></tr>
+<tr><td>PictureBox</td><td>ImageLocation (a file name)</td></tr>
+<tr><td>TabControl</td><td>SelectedIndex</td></tr>
+<tr><td>Panel, tab pages</td><td>placement only</td></tr>
+<tr><td>MenuStrip, StatusStrip</td><td>Visible; each menu item has Text, Enabled, Visible, Checked</td></tr>
+</tbody></table></div>
+<p>A progress bar can sit on the form like any other control, as in the examples. For one
+that pops up over the program while it works, use <code>SP-PROGRESS</code> instead (see
+<a href="https://github.com/JohnSnape/sp-cobol/blob/main/CONTROLS.md">CONTROLS.md</a>, which
+also has message boxes, file dialogs and pick lists you can CALL without a form).</p>
+
+<h2>Examples</h2>
+<p>These programs are run by a test script that plays the user's part each time the
+program waits: it types into text boxes, clicks controls and closes the form, and checks
+properties. The script and what the run printed are shown under each program.</p>
+
+<h3>The COBOL Windows App template</h3>
+<p>The form (Form1, laid out in the designer) has a text box FirstName, a button
+HelloButton, a check box Shout, a label Answer and a progress bar Progress1. The build wrote
+FORM1.cpy from it; Program.cbl only says <code>COPY FORM1.</code></p>
+<!-- listing templates/cobol-windows-app/Program.cbl HELLOWIN.cbl -->
+<!-- output samples/forms/HELLOWIN/test.forms What the test script did -->
+<!-- output samples/forms/HELLOWIN/expected.out What the run printed -->
+<p>"Ada" was typed, Shout ticked and the button clicked: the progress bar ran to 100 and
+the answer came out in capitals. Then the name box was emptied and Enter pressed in it,
+which is the ENTER event, so the program asked for a name.</p>
+
+<h3>A form built by the program</h3>
+<p>No designer here. Each control is a group with a TYPE item; the Label NOTE1 has none, so
+it is added afterwards with SP-ADD-CONTROL. The program uses both spellings of a property:
+<code>SAVEBUTTON-ENABLED</code> and <code>SaveButton.Enabled</code> are the same item.</p>
+<!-- listing samples/forms/PROGFORM/Program.cbl PROGFORM.cbl -->
+<!-- output samples/forms/PROGFORM/test.forms What the test script did -->
+<!-- output samples/forms/PROGFORM/expected.out What the run printed -->
+<p>Before anything is picked, the list's SelectedIndex is -1. Picking the second color is a
+CHANGE event with SelectedIndex 1, which is entry 2 of the COBOL table, hence the
+<code>+ 1</code>. Clicking Save ran the progress bar, turned the button off and changed the
+form's title; the last line shows those values read back after the user closed the form.</p>
+
+<h2>SP COBOL notes</h2>
+<p>The toolbox shows the COBOL controls in a tab named after your project, because they are
+defined in your project's CobolControls.cs. The forms ask Visual Studio to grey out every
+other control. Whether it does this has not been checked yet: if the standard tabs are still
+usable, keep to your project's tab.</p>
+<p>A control the copybook can't describe gets warning COB2002 at build time: a Timer, for
+example. It stays on the form, but the program can't reach it. A DataGridView, ListView or
+TreeView gets only its placement (Enabled, Visible, Left, Top ...); to show or edit a table,
+CALL <code>SP-VIEW-TABLE</code> or <code>SP-EDIT-TABLE</code> (CONTROLS.md).</p>
+<p>Everything a program does to the form happens when it calls SP-FORM-WAIT or
+SP-FORM-UPDATE. A MOVE to a property changes the COBOL item only, until then.</p>
+<p>A program can have SCREEN SECTION screens and forms at the same time; the DOS-style text
+window opens only when a screen is first shown, so a program with only forms has no empty
+text window.</p>
+<p>To test a forms program without a person, set the environment variable
+<code>COB_FORMS_SCRIPT</code> to a file of lines <code>SET name.Property value</code>,
+<code>CLICK name</code>, <code>ENTER name</code>, <code>CLOSE</code> and
+<code>EXPECT name.Property value</code> (prints PASS or FAIL); lines starting with <code>#</code> are
+comments. While the program waits in SP-FORM-WAIT, lines are played one after another until
+one of them causes an event: a CLICK, an ENTER, a CLOSE, or a SET that picks a list entry.
+The forms stay off the screen, and DISPLAY output goes to the console as usual.</p>
+
+<h2>See also</h2>
+<p><a href="screen-section.html">SCREEN SECTION</a>, <a href="call.html">CALL</a>,
+<a href="copy.html">COPY</a>, <a href="debugging.html">Debugging</a>,
+<a href="https://github.com/JohnSnape/sp-cobol/blob/main/FORMS.md">FORMS.md</a> (the
+design).</p>

@@ -146,7 +146,12 @@ public interface IScreenRenderer
 }
 
 /// <summary>Which dialog a CALL "SP-..." routine wants (see DIALOGS.md).</summary>
-public enum DialogKind { Message, Input, OpenFile, SaveFile, PickFolder, PickList }
+public enum DialogKind
+{
+    Message, Input, OpenFile, SaveFile, PickFolder, PickList,
+    PickMany, PickDate, PickNumber, PickColor, PickFont, ShowPicture,
+    EditText, EditTable, PrintFile, PrintPreview, PageSetup,
+}
 
 /// <summary>One dialog. The renderer fills in Answer / Choice and returns a DialogAnswer code.</summary>
 public sealed class DialogRequest
@@ -164,6 +169,46 @@ public sealed class DialogRequest
     public int Choice;                  // SP-PICK-LIST: in = highlighted, out = picked (1-based)
     /// <summary>For SP-INPUT into a numeric field: the text to keep, or a message for the user.</summary>
     public Func<string, (string text, string error)> Check;
+
+    public bool[] Flags;                // SP-PICK-MANY: ticked entries (in and out)
+    public DateTime Date;               // SP-PICK-DATE
+    public decimal Number, Minimum, Maximum;  // SP-PICK-NUMBER
+    public int Decimals;
+    public int Red, Green, Blue;        // SP-PICK-COLOR
+    public string FontName = "";        // SP-PICK-FONT
+    public decimal FontSize;
+    public string File;                 // SP-SHOW-PICTURE, SP-PRINT-...
+    public List<string> Lines;          // SP-EDIT-TEXT (in and out), each at most LineLength
+    public int LineLength;
+    public bool ReadOnly;               // SP-EDIT-TEXT, SP-VIEW-TABLE
+    public TableData Table;             // SP-EDIT-TABLE / SP-VIEW-TABLE
+}
+
+/// <summary>A COBOL table shown as a grid: rows = entries, columns = elementary items.</summary>
+public sealed class TableData
+{
+    public List<TableColumn> Columns = new();
+    public List<string[]> Rows = new();   // cell text as typed / shown; written back by the runtime
+}
+
+public sealed class TableColumn
+{
+    public string Name;                  // the COBOL name, e.g. EMP-NAME
+    public int Width;                    // characters
+    public bool Numeric;
+    /// <summary>Checks a typed cell: the text to keep (re-formatted) or a message.</summary>
+    public Func<string, (string text, string error)> Check;
+}
+
+/// <summary>A renderer that can show a progress window (SP-PROGRESS ...).</summary>
+public interface IProgressRenderer
+{
+    void ProgressStart(string title, string text, long current, long maximum);
+    /// <summary>Returns false once the user has pressed Cancel.</summary>
+    bool ProgressStep(string text, long current, long maximum);
+    void ProgressEnd();
+    /// <summary>SP-NOTIFY: a notification that doesn't wait.</summary>
+    void Notify(string title, string text);
 }
 
 /// <summary>Result codes of the SP- dialog routines (RETURN-CODE; 88-levels in SPDIALOG.cpy).</summary>

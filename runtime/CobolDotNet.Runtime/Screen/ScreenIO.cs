@@ -187,6 +187,18 @@ public static partial class Cob
     /// </summary>
     static (string text, string error) CheckNumber(CobField f, string typed)
     {
+        var error = ParseTyped(f, typed, out var v, out int scale);
+        if (error != null) return (null, error);
+        // store into a scratch copy of the field to get its PICTURE formatting
+        var tmp = new CobField(f.size, new CobPtr(f.size), f.attr);
+        Num.Store(tmp, v, scale, 0);
+        return (ScreenText(tmp), null);
+    }
+
+    /// <summary>What the user typed as a number (value, scale), or a plain-English problem.</summary>
+    static string ParseTyped(CobField f, string typed, out BigInteger v, out int scale)
+    {
+        v = BigInteger.Zero; scale = 0;
         var sb = new StringBuilder();
         bool neg = false, point = false, digits = false;
         string s = typed.Trim();
@@ -198,35 +210,31 @@ public static partial class Cob
             if (char.IsAsciiDigit(ch)) { sb.Append(ch); digits = true; }
             else if (ch == DecimalPoint)
             {
-                if (point) return (null, "That number has two decimal points.");
+                if (point) return "That number has two decimal points.";
                 point = true; sb.Append('.');
             }
             else if (ch == NumericSeparator || ch == ' ' || ch == CurrencySymbol) { }
             else if ((ch == '-' || ch == '+') && (i == 0 || i == s.Length - 1)) { if (ch == '-') neg = true; }
-            else return (null, $"\"{typed.Trim()}\" isn't a number.");
+            else return $"\"{typed.Trim()}\" isn't a number.";
         }
         if (!digits) sb.Append('0');
 
-        var (v, scale) = Num.ParseText(Encoding.Latin1.GetBytes(sb.ToString()));
+        (v, scale) = Num.ParseText(Encoding.Latin1.GetBytes(sb.ToString()));
         if (neg) v = -v;
         if (v < 0 && !f.Has(FLAG_HAVE_SIGN) && f.Type != TYPE_NUMERIC_EDITED)
-            return (null, "This field can't hold a negative number.");
+            return "This field can't hold a negative number.";
         int fs = f.attr.scale, fd = f.attr.digits;
         if (scale > fs && fs >= 0)
         {
             var drop = BigInteger.Pow(10, scale - fs);
             if (v % drop != 0)
-                return (null, fs == 0 ? "This field holds whole numbers only."
-                                      : $"This field holds only {fs} digit{(fs == 1 ? "" : "s")} after the decimal point.");
+                return fs == 0 ? "This field holds whole numbers only."
+                               : $"This field holds only {fs} digit{(fs == 1 ? "" : "s")} after the decimal point.";
         }
         int intDigits = BigInteger.Abs(v).ToString().Length - scale;
         if (fd > 0 && intDigits > fd - Math.Max(fs, 0) && v != 0)
-            return (null, $"That number is too big for this field (at most {fd - Math.Max(fs, 0)} digits before the point).");
-
-        // store into a scratch copy of the field to get its PICTURE formatting
-        var tmp = new CobField(f.size, new CobPtr(f.size), f.attr);
-        Num.Store(tmp, v, scale, 0);
-        return (ScreenText(tmp), null);
+            return $"That number is too big for this field (at most {fd - Math.Max(fs, 0)} digits before the point).";
+        return null;
     }
 
     /// <summary>Digits (and a sign where the field keeps one) exactly as a DISPLAY item stores them.</summary>
@@ -259,11 +267,10 @@ public static partial class Cob
                 for (int i = 0; i < d.Length; i++) d[i] = (byte)text[i];
                 return;
             }
-            var (shown, error) = CheckNumber(f, text);
-            if (error != null) return;              // leave the old value
-            var src = new CobField(shown.Length, CobPtr.FromLatin1(shown),
-                new CobFieldAttr(TYPE_ALPHANUMERIC, 0, 0, 0, null));
-            cob_move(src, f);
+            // the typed number itself (12.5), stored by value: going through the field's
+            // display form would read PIC 9(3)V9's stored digits 0125 as 125
+            if (ParseTyped(f, text, out var v, out int scale) != null) return;   // leave the old value
+            Num.Store(f, v, scale, 0);
         }
         else
         {

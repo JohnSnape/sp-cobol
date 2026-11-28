@@ -23,10 +23,10 @@ static class WinDialogs
         DialogKind.SaveFile => SaveFile(owner, r),
         DialogKind.PickFolder => PickFolder(owner, r),
         DialogKind.PickList => PickList(owner, r),
-        _ => DlgResult.Cancelled,
+        _ => WinControls.Show(owner, r),
     };
 
-    static string Title(DialogRequest r) => string.IsNullOrWhiteSpace(r.Title) ? Application.ProductName : r.Title;
+    internal static string Title(DialogRequest r) => string.IsNullOrWhiteSpace(r.Title) ? Application.ProductName : r.Title;
 
     static int Message(IWin32Window owner, DialogRequest r)
     {
@@ -53,7 +53,7 @@ static class WinDialogs
     }
 
     /// <summary>A small form: prompt, one text box, OK / Cancel (and the list chooser's frame).</summary>
-    static Form SmallForm(string title, out FlowLayoutPanel body, out Button ok)
+    internal static Form SmallForm(string title, out FlowLayoutPanel body, out Button ok)
     {
         var f = new Form
         {
@@ -75,7 +75,7 @@ static class WinDialogs
         return f;
     }
 
-    static void AddLast(FlowLayoutPanel body, Control c)
+    internal static void AddLast(FlowLayoutPanel body, Control c)
     {
         var buttons = body.Controls[body.Controls.Count - 1];
         body.Controls.Add(c);

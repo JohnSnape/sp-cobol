@@ -20,12 +20,93 @@ using CobolDotNet.Runtime;
 
 namespace CobolDotNet.Forms;
 
-public sealed class FormsRenderer : IScreenRenderer, IDialogRenderer
+public sealed class FormsRenderer : IScreenRenderer, IDialogRenderer, IProgressRenderer
 {
     readonly ScreenForm form;
 
     /// <summary>CALL "SP-..." dialogs: the real Windows ones, owned by the program's window.</summary>
     public int ShowDialog(DialogRequest r) => (int)form.Invoke(new Func<int>(() => WinDialogs.Show(form, r)));
+
+    // ---- SP-PROGRESS: a small window with a bar and Cancel; it doesn't stop the program
+
+    Form progress;
+    ProgressBar progressBar;
+    Label progressLabel;
+    volatile bool progressCancelled;
+
+    public void ProgressStart(string title, string text, long current, long maximum)
+    {
+        progressCancelled = false;
+        form.Invoke(() =>
+        {
+            progress?.Close();
+            progress = WinDialogs.SmallForm(string.IsNullOrWhiteSpace(title) ? form.Text : title, out var body, out var ok);
+            ok.Visible = false;
+            progress.AcceptButton = null;
+            progressLabel = new Label { Text = text, AutoSize = true, MaximumSize = new Size(420, 0) };
+            progressBar = new ProgressBar { Width = 420, Minimum = 0, Maximum = 1000 };
+            WinDialogs.AddLast(body, progressLabel);
+            WinDialogs.AddLast(body, progressBar);
+            progress.FormClosing += (s, e) =>
+            {
+                if (e.CloseReason == CloseReason.UserClosing && progress != null && !progressDone) { progressCancelled = true; e.Cancel = true; }
+            };
+            if (progress.CancelButton is Button cancel)
+            {
+                cancel.DialogResult = System.Windows.Forms.DialogResult.None;   // modeless: the click only asks
+                cancel.Click += (s, e) => { progressCancelled = true; cancel.Enabled = false; progressLabel.Text += " (stopping...)"; };
+            }
+            SetBar(current, maximum);
+            progress.Show(form);
+        });
+    }
+
+    bool progressDone;
+
+    void SetBar(long current, long maximum)
+    {
+        long max = Math.Max(1, maximum);
+        progressBar.Value = (int)Math.Clamp(current * 1000 / max, 0, 1000);
+    }
+
+    public bool ProgressStep(string text, long current, long maximum)
+    {
+        form.BeginInvoke(() =>
+        {
+            if (progress == null) return;
+            progressLabel.Text = text;
+            SetBar(current, maximum);
+        });
+        return !progressCancelled;
+    }
+
+    public void ProgressEnd()
+    {
+        form.Invoke(() =>
+        {
+            progressDone = true;
+            progress?.Close();
+            progress?.Dispose();
+            progress = null;
+            progressDone = false;
+        });
+    }
+
+    // ---- SP-NOTIFY: a Windows notification from a tray icon, gone after a few seconds
+
+    public void Notify(string title, string text)
+    {
+        form.BeginInvoke(() =>
+        {
+            var icon = new NotifyIcon { Icon = SystemIcons.Information, Visible = true, Text = Trunc(form.Text, 60) };
+            icon.ShowBalloonTip(5000, string.IsNullOrWhiteSpace(title) ? form.Text : title, text, ToolTipIcon.Info);
+            var t = new System.Windows.Forms.Timer { Interval = 8000 };
+            t.Tick += (s, e) => { t.Stop(); t.Dispose(); icon.Visible = false; icon.Dispose(); };
+            t.Start();
+        });
+    }
+
+    static string Trunc(string s, int n) => s.Length <= n ? s : s[..n];
 
     public FormsRenderer(string title)
     {

@@ -262,7 +262,8 @@ public static partial class Cob
                 DialogKind.Message => TextMessage(r),
                 DialogKind.Input => TextInput(r, r.Text, null),
                 DialogKind.PickList => TextPickList(r),
-                _ => TextFile(r),
+                DialogKind.OpenFile or DialogKind.SaveFile or DialogKind.PickFolder => TextFile(r),
+                _ => TextControl(r),
             };
         }
         finally
@@ -456,6 +457,9 @@ public static partial class Cob
     {
         void Line(string s) { Out.Write(Latin1Bytes(s)); Out.Write(NewLine); }
         string ReadLine() { Out.Flush(); return Console.In.ReadLine(); }
+        if (r.Kind is not (DialogKind.Message or DialogKind.Input or DialogKind.OpenFile or DialogKind.SaveFile
+            or DialogKind.PickFolder or DialogKind.PickList))
+            return PlainControl(r);
         if (r.Title?.Length > 0) Line($"[{r.Title}]");
         switch (r.Kind)
         {

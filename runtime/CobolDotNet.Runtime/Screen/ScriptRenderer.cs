@@ -93,6 +93,9 @@ public sealed class ScriptRenderer : IScreenRenderer
 
     public void Bell() => log.WriteLine("  [bell]");
 
+    /// <summary>A line in the test log (what SP-OPEN-DOCUMENT would have opened, ...).</summary>
+    public void Log(string line) { log.WriteLine("  " + line); log.Flush(); }
+
     public void Shutdown(ScreenGrid grid, bool waitForUser) => Dump(grid, "END");
 
     void Dump(ScreenGrid g, string title)

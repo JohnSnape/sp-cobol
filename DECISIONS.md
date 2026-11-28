@@ -682,3 +682,24 @@ Not built yet; open questions listed there.
   browsing). SP-PICK-LIST takes the table's first entry, e.g. CITY (1), since a whole table
   doesn't tell the routine its entry size. The runtime's result class is `DialogAnswer`, not
   `DialogResult`, which clashed with WinForms. Suite test DIALOGS (68/68).
+
+## The whole Windows Forms toolbox, control by control (2026-11-28)
+
+The user asked how every standard control could be used from COBOL, and to build the ones
+that can be. CONTROLS.md sorts all of them into three ways: SCREEN SECTION already draws
+it (labels, text boxes, check boxes, buttons, masked input, status line); a routine you
+CALL (anything that opens, gets an answer and closes); or not callable (containers, menu
+bars, tool strips, scroll bars, data binding, non-UI components), which need a designed
+form. Built this round: SP-PICK-DATE, -NUMBER, -MANY, -COLOR, -FONT, SP-NOTIFY,
+SP-OPEN-DOCUMENT, SP-SHOW-PICTURE, SP-PROGRESS (-STEP, -END), SP-EDIT-TEXT, SP-EDIT-TABLE,
+SP-VIEW-TABLE, SP-PRINT-FILE, -PREVIEW, SP-PAGE-SETUP, and GnuCOBOL's own C$SLEEP and
+CBL_GC_NANOSLEEP (matching stock; SLEEPS). ComboBox, ListBox, RadioButton, DomainUpDown,
+TreeView and ContextMenuStrip map onto SP-PICK-LIST.
+- The table routines take their columns from the data description the compiler writes for
+  the debugger's Watch window (CobVar), found by matching the passed entry's storage, so
+  columns are named and checked from the COBOL PICTUREs with nothing declared twice.
+- Fixed on the way: typing a number into a screen field with an implied point (PIC 9(3)V9)
+  went through the field's stored-digit form and was misread (12.5 became 500.0 via 0125);
+  screen input now stores the typed value directly (ScreenIO ParseTyped).
+- Suite tests CONTROLS (text versions), SLEEPS (vs stock); 70 tests. The Windows versions
+  were checked by an in-process smoke test (19 cases), not by a person clicking.

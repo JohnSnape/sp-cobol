@@ -29,6 +29,7 @@ foreach ($d in 'libgmp-10.dll', 'libintl-8.dll', 'libiconv-2.dll', 'libwinpthrea
 Copy-Item "$tree\config\*.conf", "$tree\config\*.words" "$stage\tools\config" -ErrorAction SilentlyContinue
 Copy-Item "$tree\config\*.conf" "$stage\tools\config"
 Copy-Item "$tree\copy\*" "$stage\tools\copy"
+Copy-Item "$proj\runtime\copy\*.cpy" "$stage\tools\copy"   # SP COBOL's own copybooks (SPDIALOG)
 Copy-Item "$tree\COPYING" "$stage\tools\COPYING.GPL-3.txt"
 Copy-Item "$tree\COPYING.LESSER" "$stage\tools\COPYING.LGPL-3.txt"
 Set-Content -Encoding utf8 "$stage\tools\README.txt" @"

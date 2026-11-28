@@ -114,7 +114,24 @@ public static partial class Cob
         // COBOL names are case-insensitive
         foreach (var kv in programs)
             if (string.Equals(kv.Key, name, StringComparison.OrdinalIgnoreCase)) return kv.Value;
-        return null;
+        // last: the runtime's own routines (CALL "SP-MESSAGE" ..., see Dialogs.cs)
+        return Builtin(name);
+    }
+
+    static Dictionary<string, MethodInfo> builtins;
+
+    static MethodInfo Builtin(string name)
+    {
+        if (builtins == null)
+        {
+            builtins = new Dictionary<string, MethodInfo>(StringComparer.OrdinalIgnoreCase);
+            foreach (var m in typeof(Cob).GetMethods(BindingFlags.Public | BindingFlags.Static))
+            {
+                var attr = m.GetCustomAttribute<CobolBuiltinAttribute>();
+                if (attr != null) builtins[attr.Name] = m;
+            }
+        }
+        return builtins.TryGetValue(name, out var b) ? b : null;
     }
 
     static Delegate ToDelegate(MethodInfo m)

@@ -674,3 +674,11 @@ Each shows the real Windows dialog in the window build and a text version on the
 screen, so a program using them still builds both ways (no COB2001). They live in the
 runtime as `[CobolProgram]` methods, so the compiler doesn't change. Design: DIALOGS.md.
 Not built yet; open questions listed there.
+- (built 2026-11-28; the user took the defaults: `SP-` names, RETURN-CODE answers, all six.)
+  Built-ins are `[CobolBuiltin]` methods CALL finds after every real program. The text versions
+  are drawn by the runtime and answered with a normal ACCEPT, so the console and the test
+  renderer need no code of their own; `IDialogRenderer` (FormsRenderer) shows the Windows ones.
+  Simpler than the design on the console: names and list numbers are typed (no arrow-key
+  browsing). SP-PICK-LIST takes the table's first entry, e.g. CITY (1), since a whole table
+  doesn't tell the routine its entry size. The runtime's result class is `DialogAnswer`, not
+  `DialogResult`, which clashed with WinForms. Suite test DIALOGS (68/68).

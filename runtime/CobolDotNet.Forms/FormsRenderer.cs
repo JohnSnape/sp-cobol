@@ -20,9 +20,12 @@ using CobolDotNet.Runtime;
 
 namespace CobolDotNet.Forms;
 
-public sealed class FormsRenderer : IScreenRenderer
+public sealed class FormsRenderer : IScreenRenderer, IDialogRenderer
 {
     readonly ScreenForm form;
+
+    /// <summary>CALL "SP-..." dialogs: the real Windows ones, owned by the program's window.</summary>
+    public int ShowDialog(DialogRequest r) => (int)form.Invoke(new Func<int>(() => WinDialogs.Show(form, r)));
 
     public FormsRenderer(string title)
     {

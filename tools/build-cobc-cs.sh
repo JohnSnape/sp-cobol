@@ -23,4 +23,7 @@ touch "$TREE/cobc/cobc.1" "$TREE/doc/gnucobol.info" 2>/dev/null || true
 make -C "$TREE/cobc" > /d/vcobol-build/make-cs.log 2>&1 || { tail -30 /d/vcobol-build/make-cs.log; exit 1; }
 mkdir -p /d/vcobol-cs/bin
 cp "$TREE/cobc/.libs/cobc.exe" /d/vcobol-cs/bin/cobc.exe
+# SP COBOL's own copybooks (SPDIALOG) next to GnuCOBOL's, for cobnet.sh and the suite
+mkdir -p /d/vcobol-cs/share/gnucobol/copy
+cp "$PROJ"/runtime/copy/*.cpy /d/vcobol-cs/share/gnucobol/copy/
 echo "cobc (C# mode) built and installed to /d/vcobol-cs/bin"

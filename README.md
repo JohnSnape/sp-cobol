@@ -14,6 +14,8 @@ DOS-style text screen, as a Windows window, or both from the same source.
 > - XML GENERATE and JSON GENERATE (no extra libraries needed)
 > - LOCAL-STORAGE and RECURSIVE programs, POINTER, EXTERNAL, ALTER, USE FOR DEBUGGING,
 >   ROUNDED MODE, P scaling, DECIMAL-POINT IS COMMA, CURSOR IS
+> - Windows dialogs by CALL: message boxes, input, open/save file, folder, pick from a list
+>   (real dialogs in the window, text versions on the console; see DIALOGS.md)
 > - SCREEN SECTION as a DOS-style console screen or a Windows window
 >
 > Not supported, as in GnuCOBOL 3.2: PROCEDURE DIVISION RETURNING (pass results back through

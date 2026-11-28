@@ -144,3 +144,40 @@ public interface IScreenRenderer
     /// <summary>Program is ending. waitForUser: output was shown since the last ACCEPT.</summary>
     void Shutdown(ScreenGrid grid, bool waitForUser);
 }
+
+/// <summary>Which dialog a CALL "SP-..." routine wants (see DIALOGS.md).</summary>
+public enum DialogKind { Message, Input, OpenFile, SaveFile, PickFolder, PickList }
+
+/// <summary>One dialog. The renderer fills in Answer / Choice and returns a DialogAnswer code.</summary>
+public sealed class DialogRequest
+{
+    public DialogKind Kind;
+    public string Title;
+    public string Text;                 // the message, or the prompt
+    public string Buttons = "OK";       // OK, OK-CANCEL, YES-NO, YES-NO-CANCEL
+    public string Icon = "INFO";        // INFO, WARNING, ERROR, QUESTION
+    public string Answer = "";          // in: starting value; out: what was typed / chosen
+    public int MaxLength;               // the receiving field's size (0: no limit)
+    public bool Numeric;                // SP-INPUT into a numeric field
+    public string Filter;               // file dialogs: "Text files|*.txt|All files|*.*"
+    public IReadOnlyList<string> Items; // SP-PICK-LIST entries
+    public int Choice;                  // SP-PICK-LIST: in = highlighted, out = picked (1-based)
+    /// <summary>For SP-INPUT into a numeric field: the text to keep, or a message for the user.</summary>
+    public Func<string, (string text, string error)> Check;
+}
+
+/// <summary>Result codes of the SP- dialog routines (RETURN-CODE; 88-levels in SPDIALOG.cpy).</summary>
+public static class DialogAnswer
+{
+    public const int Ok = 0, No = 1, Cancelled = 2, TooLong = 3, BadCall = 9;
+}
+
+/// <summary>
+/// A renderer that can show real dialogs (the Windows one). Renderers without it get the
+/// text versions, drawn by the runtime on the screen grid and answered through Accept.
+/// </summary>
+public interface IDialogRenderer
+{
+    /// <summary>Show the dialog; returns DialogAnswer.Ok, No or Cancelled.</summary>
+    int ShowDialog(DialogRequest request);
+}

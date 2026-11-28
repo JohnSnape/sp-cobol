@@ -1,6 +1,8 @@
-# Windows dialogs from COBOL (design, 2026-11-28)
+# Windows dialogs from COBOL (2026-11-28)
 
-Status: **design only, nothing built yet.**
+Status: **built** (runtime `Screen/Dialogs.cs`, Windows `CobolDotNet.Forms/WinDialogs.cs`,
+copybook `runtime/copy/SPDIALOG.cpy`; suite test `samples/DIALOGS.cbl`). The user chose the
+defaults for the open questions: the `SP-` names, RETURN-CODE answers, all six routines.
 
 COBOL has no statements for message boxes, file pickers or list choosers, and SP COBOL's
 SCREEN SECTION covers only what a DOS screen can show (labels, text boxes, check boxes,
@@ -43,7 +45,7 @@ Text arguments are trimmed of trailing spaces. Results are written back space-pa
 | `SP-OPEN-FILE` | file-name-field, filter, title | File-open dialog. Starts in the folder and name already in the field, returns the full path. `filter` like `"Text files|*.txt|All files|*.*"`. |
 | `SP-SAVE-FILE` | file-name-field, filter, title | Save-as dialog; asks before overwriting an existing file. |
 | `SP-PICK-FOLDER` | folder-field, title | Folder picker. |
-| `SP-PICK-LIST` | table, count, choice, title | Choose one entry from a table (`OCCURS` of `PIC X`). `choice` is a number: in = the entry to highlight, out = the one picked. This is the ListBox a DOS screen can't have, as a dialog. |
+| `SP-PICK-LIST` | first-entry, count, choice, title | Choose one entry from a table: pass its **first entry**, e.g. `CITY (1)`, and how many entries to offer. `choice` is a number: in = the entry to highlight, out = the one picked. This is the ListBox a DOS screen can't have, as a dialog. |
 
 Later, if wanted: `SP-PRINT-FILE` (print dialog, then print a text file such as a report),
 `SP-OPEN-DOCUMENT` (open a file or web address with its usual program), `SP-COLOR`.
@@ -94,9 +96,11 @@ box in the middle, with what was underneath put back afterwards:
 - `SP-MESSAGE`: the text wrapped to 60 columns, then the buttons as keys:
   `[O]K`, `[Y]es  [N]o  [C]ancel`. Enter picks the first, Esc is Cancel.
 - `SP-INPUT`: the prompt and an input field (the same editing as a screen field).
-- `SP-OPEN-FILE` / `SP-SAVE-FILE` / `SP-PICK-FOLDER`: a typed path, with a list of the current
-  folder's matching files that the arrow keys and Enter can pick from, and `..` to go up.
-- `SP-PICK-LIST`: the entries in a scrolling numbered list; arrows + Enter, or type the number.
+- `SP-OPEN-FILE` / `SP-SAVE-FILE` / `SP-PICK-FOLDER`: type the name; the box lists the first ten
+  sub-folders and matching files of the folder to help. Open checks the file exists, Save asks
+  before replacing one. (Picking from the list with the arrow keys: later, if wanted.)
+- `SP-PICK-LIST`: the entries numbered, 14 to a page (PgUp / PgDn); type the number.
+- A typed answer is at most 72 characters on the console screen (the box's width).
 
 A program that never used SCREEN SECTION and runs with output redirected (no console)
 gets plain lines instead: the message printed, the answer read from standard input.
@@ -108,13 +112,15 @@ gets plain lines instead: the message printed, the answer read from standard inp
   loaded assemblies, so **the compiler doesn't change**. The methods get each argument's size
   and type from `cob_procedure_params` (codegen fills it before every CALL, as libcob's
   CBL_ routines use it), validate, and hand a plain request to the screen renderer.
-- **Renderer interface:** `IScreenRenderer` gains one method, `int Dialog(DialogRequest r)`. The
-  console renderer draws the text versions above; the script renderer answers from the keys
-  file; the Forms renderer (CobolDotNet.Forms) shows `MessageBox`, a small input form,
+- **Renderer interface:** a renderer that can show real dialogs implements `IDialogRenderer`
+  (`int ShowDialog(DialogRequest r)`). Without it, the runtime draws the text versions on the
+  screen grid and answers them with an ordinary ACCEPT, so the console and the test renderer
+  need nothing of their own. The Forms renderer (CobolDotNet.Forms) shows `MessageBox`, a small input form,
   `OpenFileDialog` / `SaveFileDialog` / `FolderBrowserDialog`, and a ListBox form, all owned
   by the program's window (modal, centred on it).
 - **Name lookup:** the program's own programs win, so a program that already has an
-  `SP-MESSAGE` of its own keeps calling it. The built-ins are looked up last.
+  `SP-MESSAGE` of its own keeps calling it. The built-ins (`[CobolBuiltin]` methods) are
+  looked up last.
 - **The COB2001 check** stays as it is: it looks at form designer files, not CALLs, so dialogs
   never trip it.
 
@@ -122,8 +128,9 @@ gets plain lines instead: the message printed, the answer read from standard inp
 
 - Suite tests with `.keys` scripts, one per routine: answers, Esc/Cancel, answers too long,
   missing arguments, numeric `SP-INPUT`, file dialogs against a small folder the test makes.
-- Forms dialogs: a smoke test that opens each one with a timer that closes it (inside the
-  test's own window, no keystrokes sent to the desktop, per the no-SendKeys rule).
+- Forms dialogs: a smoke test (run 2026-11-28, all seven cases right) opens each one and a
+  timer inside the same process fills it in and closes it through messages to its own windows,
+  no keystrokes sent to the desktop, per the no-SendKeys rule.
 - No stock reference exists (GnuCOBOL has no such routines), so expected outputs are
   approved by hand, as for the other screen tests.
 
@@ -133,8 +140,3 @@ Programs that CALL these routines need SP COBOL; under GnuCOBOL the CALL fails w
 found" unless someone supplies routines of the same names (a small C library could do that
 later, with the same console versions).
 
-## Open questions (the user's calls)
-
-1. The `SP-` prefix for the names (alternatives: `CBL-` style like GnuCOBOL, or no prefix).
-2. Results as `RETURN-CODE` + 88-levels (above), or each routine also takes an answer field.
-3. Which routines go in the first release; the table above is the proposal.

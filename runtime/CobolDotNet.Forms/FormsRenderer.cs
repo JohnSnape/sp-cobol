@@ -25,7 +25,27 @@ public sealed class FormsRenderer : IScreenRenderer, IDialogRenderer, IProgressR
     readonly ScreenForm form;
 
     /// <summary>CALL "SP-..." dialogs: the real Windows ones, owned by the program's window.</summary>
-    public int ShowDialog(DialogRequest r) => (int)form.Invoke(new Func<int>(() => WinDialogs.Show(form, r)));
+    public int ShowDialog(DialogRequest r) => WinUi.Invoke(() => WinDialogs.Show(Owner(), r));
+
+    bool shown;
+
+    /// <summary>The text window appears the first time the program shows something on it.</summary>
+    void EnsureShown()
+    {
+        if (shown) return;
+        shown = true;
+        WinUi.Invoke(() => form.Show());
+    }
+
+    /// <summary>The window a dialog belongs to: the active form of the program, or the text window.</summary>
+    IWin32Window Owner()
+    {
+        var active = Form.ActiveForm;
+        if (active != null && active.Visible) return active;
+        foreach (Form f in Application.OpenForms)
+            if (f.Visible && f is not ScreenForm && f.Modal == false && f.Name != "") return f;
+        return shown ? form : null;
+    }
 
     // ---- SP-PROGRESS: a small window with a bar and Cancel; it doesn't stop the program
 
@@ -37,7 +57,7 @@ public sealed class FormsRenderer : IScreenRenderer, IDialogRenderer, IProgressR
     public void ProgressStart(string title, string text, long current, long maximum)
     {
         progressCancelled = false;
-        form.Invoke(() =>
+        WinUi.Invoke(() =>
         {
             progress?.Close();
             progress = WinDialogs.SmallForm(string.IsNullOrWhiteSpace(title) ? form.Text : title, out var body, out var ok);
@@ -57,7 +77,8 @@ public sealed class FormsRenderer : IScreenRenderer, IDialogRenderer, IProgressR
                 cancel.Click += (s, e) => { progressCancelled = true; cancel.Enabled = false; progressLabel.Text += " (stopping...)"; };
             }
             SetBar(current, maximum);
-            progress.Show(form);
+            var owner = Owner();
+            if (owner != null) progress.Show(owner); else progress.Show();
         });
     }
 
@@ -71,7 +92,7 @@ public sealed class FormsRenderer : IScreenRenderer, IDialogRenderer, IProgressR
 
     public bool ProgressStep(string text, long current, long maximum)
     {
-        form.BeginInvoke(() =>
+        WinUi.Post(() =>
         {
             if (progress == null) return;
             progressLabel.Text = text;
@@ -82,7 +103,7 @@ public sealed class FormsRenderer : IScreenRenderer, IDialogRenderer, IProgressR
 
     public void ProgressEnd()
     {
-        form.Invoke(() =>
+        WinUi.Invoke(() =>
         {
             progressDone = true;
             progress?.Close();
@@ -96,7 +117,7 @@ public sealed class FormsRenderer : IScreenRenderer, IDialogRenderer, IProgressR
 
     public void Notify(string title, string text)
     {
-        form.BeginInvoke(() =>
+        WinUi.Post(() =>
         {
             var icon = new NotifyIcon { Icon = SystemIcons.Information, Visible = true, Text = Trunc(form.Text, 60) };
             icon.ShowBalloonTip(5000, string.IsNullOrWhiteSpace(title) ? form.Text : title, text, ToolTipIcon.Info);
@@ -111,38 +132,32 @@ public sealed class FormsRenderer : IScreenRenderer, IDialogRenderer, IProgressR
     public FormsRenderer(string title)
     {
         title ??= System.Diagnostics.Process.GetCurrentProcess().ProcessName;
-        var ready = new ManualResetEventSlim();
-        ScreenForm created = null;
-        var ui = new Thread(() =>
+        // made on the shared UI thread (WinUi) and shown only when needed (EnsureShown)
+        form = WinUi.Invoke(() =>
         {
-            Application.EnableVisualStyles();
-            Application.SetCompatibleTextRenderingDefault(false);
-            Application.SetHighDpiMode(HighDpiMode.SystemAware);
-            created = new ScreenForm(title);
-            created.Shown += (s, e) => ready.Set();
-            Application.Run(created);
+            var f = new ScreenForm(title);
+            _ = f.Handle;
+            return f;
         });
-        ui.SetApartmentState(ApartmentState.STA);
-        ui.IsBackground = true;
-        ui.Name = "COBOL screen window";
-        ui.Start();
-        ready.Wait();
-        form = created;
     }
 
-    public bool OwnsConsoleOutput => true;
+    // a window has no console, so plain DISPLAY goes on the text window; under the forms test
+    // script (COB_FORMS_SCRIPT) it goes to standard output, where the test reads it
+    public bool OwnsConsoleOutput => string.IsNullOrEmpty(Environment.GetEnvironmentVariable("COB_FORMS_SCRIPT"));
 
     public void Present(ScreenGrid grid)
     {
         var snap = grid.Clone();
-        form.BeginInvoke(() => form.ShowGrid(snap));
+        EnsureShown();
+        WinUi.Post(() => form.ShowGrid(snap));
     }
 
     public int Accept(AcceptRequest request)
     {
         var done = new TaskCompletionSource<int>();
         var snap = request.Grid.Clone();
-        form.BeginInvoke(() => { form.ShowGrid(snap); form.BeginAccept(request, done); });
+        EnsureShown();
+        WinUi.Post(() => { form.ShowGrid(snap); form.BeginAccept(request, done); });
         return done.Task.Result;
     }
 
@@ -150,14 +165,15 @@ public sealed class FormsRenderer : IScreenRenderer, IDialogRenderer, IProgressR
 
     public void Shutdown(ScreenGrid grid, bool waitForUser)
     {
+        if (!shown) return;        // the program never used the text window
         Present(grid);
         if (waitForUser)
         {
             var done = new TaskCompletionSource<int>();
-            form.BeginInvoke(() => form.WaitForClose(done));
+            WinUi.Post(() => form.WaitForClose(done));
             done.Task.Wait();
         }
-        form.BeginInvoke(() => form.Finish());
+        WinUi.Post(() => form.Finish());
     }
 }
 
@@ -167,6 +183,7 @@ public static class FormsHost
     public static void Run(Action<string[]> main, string[] args, string title)
     {
         Cob.ScreenRenderer = new FormsRenderer(title);
+        Cob.RegisterBuiltins(typeof(FormsBinding));
         try
         {
             main(args);

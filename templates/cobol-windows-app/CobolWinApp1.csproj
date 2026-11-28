@@ -1,0 +1,9 @@
+<Project Sdk="CobolDotNet.Sdk/0.1.14">
+
+  <PropertyGroup>
+    <!-- Forms: a Windows program. Lay out Form1 in the designer (double-click Form1.cs);
+         the build writes FORM1.cpy for it, which Program.cbl copies. -->
+    <ScreenMode>Forms</ScreenMode>
+  </PropertyGroup>
+
+</Project>

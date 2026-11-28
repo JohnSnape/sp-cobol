@@ -18,7 +18,7 @@ namespace CobolDotNet.Runtime;
 
 [DebuggerDisplay("{Value,nq}", Name = "{Name,nq}", Type = "{Pic,nq}")]
 [DebuggerTypeProxy(typeof(CobVarView))]
-public sealed class CobVar
+public sealed partial class CobVar
 {
     public string Name { get; }
     public string Pic { get; }

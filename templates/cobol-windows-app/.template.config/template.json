@@ -1,0 +1,14 @@
+{
+  "$schema": "http://json.schemastore.org/template",
+  "author": "SP COBOL",
+  "classifications": [ "COBOL", "Windows", "Desktop", "WinForms" ],
+  "identity": "CobolDotNet.WindowsApp",
+  "name": "COBOL Windows App",
+  "description": "A COBOL program with a Windows form laid out in Visual Studio's designer. The program reaches each control's properties as Control.Property (FirstName.Text) and answers clicks in an event loop.",
+  "shortName": "cobol-windows",
+  "sourceName": "CobolWinApp1",
+  "preferNameDirectory": true,
+  "tags": { "language": "COBOL", "type": "project" },
+  "primaryOutputs": [ { "path": "CobolWinApp1.csproj" }, { "path": "Program.cbl" }, { "path": "Form1.cs" } ],
+  "postActions": []
+}

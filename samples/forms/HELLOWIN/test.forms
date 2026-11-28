@@ -1,0 +1,9 @@
+SET FirstName.Text Ada
+CLICK Shout
+CLICK HelloButton
+EXPECT Answer.Text HELLO, ADA!
+EXPECT Progress1.Value 100
+SET FirstName.Text 
+ENTER FirstName
+EXPECT Answer.Text Please type your name first.
+CLOSE

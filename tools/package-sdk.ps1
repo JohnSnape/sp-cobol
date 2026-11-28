@@ -30,6 +30,11 @@ Copy-Item "$tree\config\*.conf", "$tree\config\*.words" "$stage\tools\config" -E
 Copy-Item "$tree\config\*.conf" "$stage\tools\config"
 Copy-Item "$tree\copy\*" "$stage\tools\copy"
 Copy-Item "$proj\runtime\copy\*.cpy" "$stage\tools\copy"   # SP COBOL's own copybooks (SPDIALOG)
+# the reserved words, for the form copybooks (a control named Date gets the group DATE-CTL)
+$env:COB_CONFIG_DIR = "$stage\tools\config"
+$oldPath = $env:PATH; $env:PATH = "$stage\tools\bin;$env:PATH"
+& "$stage\tools\bin\cobc.exe" --list-reserved | Set-Content -Encoding ascii "$stage\tools\reserved.txt"
+$env:PATH = $oldPath; Remove-Item Env:COB_CONFIG_DIR
 Copy-Item "$tree\COPYING" "$stage\tools\COPYING.GPL-3.txt"
 Copy-Item "$tree\COPYING.LESSER" "$stage\tools\COPYING.LGPL-3.txt"
 Set-Content -Encoding utf8 "$stage\tools\README.txt" @"

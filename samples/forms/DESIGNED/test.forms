@@ -1,0 +1,12 @@
+SET Colors.SelectedIndex 2
+SET Qty.Value 7
+SET Due.Value 20270115
+CLICK Slow
+CLICK Go
+EXPECT Result.Text BLUE x  7
+EXPECT Result.BackColor Color [Red]
+EXPECT Colors.Text MAGENTA
+EXPECT Go.Enabled False
+EXPECT Pages.SelectedIndex 1
+EXPECT Form1.Text Done
+CLICK ExitItem

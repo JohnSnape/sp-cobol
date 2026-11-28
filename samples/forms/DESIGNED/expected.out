@@ -1,0 +1,22 @@
+TITLE Designed                                                                                            
+COLORS 0003 SIZES 0002
+QTY +000000001.0000 DUE 20261128
+FAST Y SLOW N
+EVENT CHANGE           COLORS                         
+  COLOR +0002
+EVENT CHANGE           QTY                            
+  QTY +000000007.0000
+EVENT CHANGE           DUE                            
+  DUE 20270115
+EVENT CLICK            SLOW                           
+  SLOW Y N
+EVENT CLICK            GO                             
+PASS  Result.Text = [BLUE x  7]
+PASS  Result.BackColor = [Color [Red]]
+PASS  Colors.Text = [MAGENTA]
+PASS  Go.Enabled = [False]
+PASS  Pages.SelectedIndex = [1]
+PASS  Form1.Text = [Done]
+EVENT CLICK            EXITITEM                       
+DONE
+rc=0

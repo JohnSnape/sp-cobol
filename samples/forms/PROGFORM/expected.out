@@ -1,0 +1,11 @@
+SHOWN +000000000 SEL -001
+ADDED +000000000
+EVENT CHANGE           COLORS                         
+  COLOR +001 GREEN     
+EVENT CLICK            AGREE                          
+  AGREE Y
+EVENT CLICK            SAVEBUTTON                     
+  SAVE [Ada Lovelace                  ]
+EVENT CLOSE            MAIN-FORM                      
+LAST: SAVE ENABLED N PROGRESS +00100 TITLE Saved                                   
+rc=0

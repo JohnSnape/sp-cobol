@@ -73,7 +73,7 @@ New-Item -ItemType Directory -Force $tplDir | Out-Null
 Copy-Item $tplPkg.FullName $tplDir -Force
 & dotnet new install (Join-Path $tplDir $tplPkg.Name) | Out-Null
 if ($LASTEXITCODE -ne 0) { throw "Installing the project templates failed" }
-Write-Host "Project templates installed (dotnet new cobol-screen)"
+Write-Host "Project templates installed (dotnet new cobol-screen, dotnet new cobol-windows)"
 
 # 3. Visual Studio editor
 if (-not $NoEditor -and $editor) {

@@ -19,6 +19,9 @@ DOS-style text screen, as a Windows window, or both from the same source.
 >   text, data grid, printing (real controls in the window, text versions on the console;
 >   see DIALOGS.md and CONTROLS.md, which goes through the whole Windows Forms toolbox)
 > - SCREEN SECTION as a DOS-style console screen or a Windows window
+> - Windows forms: lay out a form in Visual Studio's designer, or build it in COBOL, and use
+>   every control's properties as `FirstName.Text`, `SaveButton.Enabled` (FORMS.md;
+>   `dotnet new cobol-windows`)
 >
 > Not supported, as in GnuCOBOL 3.2: PROCEDURE DIVISION RETURNING (pass results back through
 > RETURN-CODE or a BY REFERENCE argument) and XML PARSE.

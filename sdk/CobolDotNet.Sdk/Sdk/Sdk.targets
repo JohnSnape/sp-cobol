@@ -60,6 +60,12 @@
       <Code Type="Class" Language="cs" Source="$(MSBuildThisFileDirectory)CobolCompile.cs" />
     </Task>
   </UsingTask>
+  <UsingTask TaskName="CobolForms" TaskFactory="RoslynCodeTaskFactory"
+             AssemblyFile="$(MSBuildToolsPath)\Microsoft.Build.Tasks.Core.dll">
+    <Task>
+      <Code Type="Class" Language="cs" Source="$(MSBuildThisFileDirectory)CobolForms.cs" />
+    </Task>
+  </UsingTask>
   <UsingTask TaskName="CobolScreenCheck" TaskFactory="RoslynCodeTaskFactory"
              AssemblyFile="$(MSBuildToolsPath)\Microsoft.Build.Tasks.Core.dll">
     <Task>
@@ -72,7 +78,16 @@
        ================================================================ -->
   <Target Name="CobolCompile" BeforeTargets="CoreCompile;GenerateMSBuildEditorConfigFileShouldRun"
           DependsOnTargets="_CobolCollect">
-    <CobolCompile Sources="@(_CobolSource)" Copybooks="@(_CobolCopybook)"
+    <!-- forms laid out in the designer: a copybook each (FORM1.cpy from Form1.Designer.cs, FORMS.md) -->
+    <ItemGroup>
+      <_CobolFormDesigner Include="@(Compile)" Condition="$([System.String]::Copy('%(Filename)').EndsWith('.Designer'))" />
+    </ItemGroup>
+    <CobolForms DesignerFiles="@(_CobolFormDesigner)" OutputDir="$(CobolGeneratedDir)forms"
+                ReservedWords="$(CobolToolsDir)reserved.txt" SourceFormat="$(CobolSourceFormat)"
+                Condition="'@(_CobolFormDesigner)' != ''">
+      <Output TaskParameter="Copybooks" ItemName="_CobolFormCopybook" />
+    </CobolForms>
+    <CobolCompile Sources="@(_CobolSource)" Copybooks="@(_CobolCopybook)" GeneratedCopybooks="@(_CobolFormCopybook)"
                   Compiler="$(CobolCompiler)" ToolsDir="$(CobolToolsDir)"
                   OutputDir="$(CobolGeneratedDir)" SourceFormat="$(CobolSourceFormat)"
                   MainProgram="$(CobolMainProgram)" ProjectDir="$(MSBuildProjectDirectory)">
@@ -94,7 +109,6 @@ static class CobolWinHost
     </PropertyGroup>
     <WriteLinesToFile Condition="'$(_CobolWinHost)' != ''" File="$(_CobolWinHost)" Lines="$(_CobolWinHostText)"
                       Overwrite="true" WriteOnlyWhenDifferent="true" />
-
     <ItemGroup>
       <Compile Include="@(_CobolGenerated)" />
       <Compile Include="$(_CobolWinHost)" Condition="'$(_CobolWinHost)' != ''" />

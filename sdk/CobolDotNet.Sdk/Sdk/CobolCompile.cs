@@ -23,6 +23,8 @@ public class CobolCompile : Task
     [Required] public string ProjectDir { get; set; }
     public string SourceFormat { get; set; }
     public string MainProgram { get; set; }
+    /// <summary>Copybooks the build writes (FORM1.cpy from Form1.Designer.cs): searched, and newer ones recompile.</summary>
+    public ITaskItem[] GeneratedCopybooks { get; set; }
 
     [Output] public ITaskItem[] Generated { get; set; }
     [Output] public string MainClass { get; set; }
@@ -64,6 +66,13 @@ public class CobolCompile : Task
             var t = File.GetLastWriteTimeUtc(p);
             if (t > newestCopy) newestCopy = t;
         }
+        foreach (var cb in GeneratedCopybooks ?? Array.Empty<ITaskItem>())
+        {
+            var p = cb.GetMetadata("FullPath");
+            copyDirs.Add(Path.GetDirectoryName(p));
+            var t = File.GetLastWriteTimeUtc(p);
+            if (t > newestCopy) newestCopy = t;
+        }
         var compilerTime = File.GetLastWriteTimeUtc(Compiler);
 
         var generated = new List<ITaskItem>();
@@ -88,7 +97,12 @@ public class CobolCompile : Task
             if (!upToDate)
             {
                 if (File.Exists(cs)) File.Delete(cs);
-                if (!RunCobc(full, copyDirs, isMain) || !File.Exists(cs)) { ok = false; continue; }
+                // FirstName.Enabled -> FirstName-Enabled (FORMS.md): compile a rewritten copy,
+                // then point the generated code's #line back at the original file
+                string from = WithHyphens(full);
+                bool rewritten = from != full;
+                if (!RunCobc(from, copyDirs, isMain, rewritten ? full : null) || !File.Exists(cs)) { ok = false; continue; }
+                if (rewritten) File.WriteAllText(cs, File.ReadAllText(cs).Replace(from, full), new UTF8Encoding(false));
             }
             generated.Add(new TaskItem(cs));
 
@@ -104,6 +118,68 @@ public class CobolCompile : Task
         Generated = generated.ToArray();
         MainClass = mainClass ?? firstClass;
         return ok && !Log.HasLoggedErrors;
+    }
+
+    /// <summary>
+    /// Control.Property in the PROCEDURE DIVISION is the data item CONTROL-PROPERTY (FORMS.md):
+    /// a period between two names, with no space, becomes a hyphen. Never in literals or
+    /// comments, and only when the name before it has a letter (1.5 stays a number). The
+    /// file keeps every line and column, so messages and the debugger point at the right place.
+    /// Returns the path to compile: the source itself, or a rewritten copy in the output folder.
+    /// </summary>
+    string WithHyphens(string path)
+    {
+        string text = File.ReadAllText(path, Encoding.GetEncoding(28591));
+        bool free = string.Equals(SourceFormat, "free", StringComparison.OrdinalIgnoreCase);
+        var lines = text.Split('\n');
+        bool proc = false, changed = false;
+        for (int n = 0; n < lines.Length; n++)
+        {
+            var line = lines[n].ToCharArray();
+            int start = 0, end = line.Length;
+            if (end > 0 && line[end - 1] == '\r') end--;
+            if (!free)
+            {
+                if (end < 7) continue;
+                char ind = line[6];
+                if (ind == '*' || ind == '/') continue;
+                if (ind == '-') continue;                          // a continued literal
+                start = 7;
+                end = Math.Min(end, 72);
+            }
+            string upper = new string(line, start, Math.Max(0, end - start)).ToUpperInvariant();
+            int procAt = upper.IndexOf("PROCEDURE DIVISION", StringComparison.Ordinal);
+            if (upper.Contains("END PROGRAM") || upper.Contains("DATA DIVISION") || upper.Contains("IDENTIFICATION DIVISION")) proc = false;
+            if (procAt >= 0) { proc = true; }
+            if (!proc) continue;
+            char quote = '\0';
+            for (int i = start; i < end; i++)
+            {
+                char c = line[i];
+                if (quote != '\0') { if (c == quote) quote = '\0'; continue; }
+                if (c == '"' || c == '\'') { quote = c; continue; }
+                if (c == '*' && i + 1 < end && line[i + 1] == '>') break;          // inline comment
+                if (c != '.' || i == start || i + 1 >= end || !char.IsLetter(line[i + 1]) || !Word(line[i - 1])) continue;
+                int j = i - 1;
+                while (j >= start && Word(line[j])) j--;
+                bool letter = false;
+                for (int k = j + 1; k < i; k++) letter |= char.IsLetter(line[k]);
+                if (!letter) continue;
+                line[i] = '-';
+                changed = true;
+            }
+            lines[n] = new string(line);
+        }
+        if (!changed) return path;
+        string dir = Path.GetFullPath(Path.Combine(OutputDir, "src"));
+        Directory.CreateDirectory(dir);
+        string copy = Path.Combine(dir, Path.GetFileName(path));
+        string result = string.Join("\n", lines);
+        if (!File.Exists(copy) || File.ReadAllText(copy, Encoding.GetEncoding(28591)) != result)
+            File.WriteAllText(copy, result, Encoding.GetEncoding(28591));
+        return copy;
+
+        static bool Word(char c) => char.IsLetterOrDigit(c) || c == '-' || c == '_';
     }
 
     static readonly Regex UsingClause = new Regex(@"PROCEDURE\s+DIVISION\s+USING", RegexOptions.IgnoreCase);
@@ -128,7 +204,7 @@ public class CobolCompile : Task
         return names.Count > 0 ? Path.GetFileNameWithoutExtension(names[0]) : null;
     }
 
-    bool RunCobc(string source, IEnumerable<string> copyDirs, bool isMain)
+    bool RunCobc(string source, IEnumerable<string> copyDirs, bool isMain, string original = null)
     {
         // -Wno-unfinished: GnuCOBOL flags BY VALUE / PIC N as "unfinished" in ITS runtime;
         // ours implements them (tests CALLS, NATIONAL), so the warning would only mislead
@@ -163,7 +239,7 @@ public class CobolCompile : Task
             p.BeginOutputReadLine();
             p.BeginErrorReadLine();
             p.WaitForExit();
-            bool reported = Report(lines, source);
+            bool reported = Report(lines, source, original);
             if (p.ExitCode != 0 && !reported)
                 Log.LogError(null, "COB0001", null, source, 0, 0, 0, 0,
                     "The COBOL compiler stopped (exit code {0}): {1}", p.ExitCode, string.Join(" ", lines));
@@ -172,7 +248,7 @@ public class CobolCompile : Task
     }
 
     /// <summary>Log cobc's diagnostics; true if any error was logged.</summary>
-    bool Report(List<string> lines, string source)
+    bool Report(List<string> lines, string source, string original = null)
     {
         bool anyError = false;
         foreach (var raw in lines)
@@ -182,6 +258,7 @@ public class CobolCompile : Task
             string file = m.Groups["file"].Value;
             if (file == "cobc" || file.StartsWith("cobc")) file = source;
             if (!Path.IsPathRooted(file)) file = Path.Combine(Path.GetDirectoryName(source), file);
+            if (original != null && string.Equals(Path.GetFullPath(file), Path.GetFullPath(source), StringComparison.OrdinalIgnoreCase)) file = original;
             int line = int.Parse(m.Groups["line"].Value);
             string msg = m.Groups["msg"].Value;
             string hint = Hints.FirstOrDefault(h => msg.IndexOf(h.Item1, StringComparison.OrdinalIgnoreCase) >= 0).Item2;

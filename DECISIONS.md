@@ -703,3 +703,34 @@ TreeView and ContextMenuStrip map onto SP-PICK-LIST.
   screen input now stores the typed value directly (ScreenIO ParseTyped).
 - Suite tests CONTROLS (text versions), SLEEPS (vs stock); 70 tests. The Windows versions
   were checked by an in-process smoke test (19 cases), not by a person clicking.
+
+## Windows forms: designer and programmatic, properties as Control.Property (2026-11-28)
+
+- [USER] Two ways to build a Windows program's screens, sharing the same COBOL code: lay the
+  form out in Visual Studio's designer (toolbox, Properties panel, drag and drop), or have the
+  COBOL program add the controls itself. A progress bar can sit on the form or pop up.
+- [USER] Every control property is reachable as `FirstName.Enabled`, FirstName being the name
+  the programmer gave the control.
+- `FirstName.Enabled` is the data item `FIRSTNAME-ENABLED`, not `ENABLED OF FIRSTNAME`: TEXT,
+  VALUE, LEFT, TOP, DATE, COLOR, FONT, SIZE, EVENT and CONTROL are reserved words. The SDK turns
+  `.` between two names into `-` in the PROCEDURE DIVISION (outside literals and comments, left
+  word must contain a letter), same length, so columns and messages stay right; the .cs #line
+  paths are rewritten back to the original file. No grammar change in cobc.
+- Binding is by name, through the debugger's data description (CobVar) and reflection, so any
+  property works if the program declares an item named for it. Yes/no is Y/N, dates 9(8),
+  colors a COBOL number 0-7 or a name, enums by name, lists as an OCCURS table + ITEMCOUNT.
+- An event loop (SP-FORM-SHOW / -WAIT / -UPDATE / -CLOSE, SP-ADD-CONTROL) rather than COBOL
+  event procedures: COBOL has no callbacks; WAIT pushes what changed, waits, pulls everything.
+  CLOSE is handed to the program so it can ask "Save changes?".
+- The build writes FORM1.cpy from Form1.Designer.cs on every build; unknown control types
+  (Timer, DataGridView) get warning COB2002 and stay on the form untouched.
+- Toolbox: Visual Studio's .NET designer lists only controls defined in the project's own
+  source, so the COBOL Windows App template carries CobolControls.cs (22 controls, filter
+  "SP COBOL"); the same classes in the library, or generated into obj\, never showed up.
+  CobolForm asks for "SP COBOL" items only (ToolboxItemFilter Require). Whether that greys out
+  the standard tabs is UNVERIFIED: the toolbox can't be read by automation and nothing may be
+  clicked on this PC.
+- All forms, dialogs and the text window share one STA UI thread (WinUi); the text window is
+  created lazily so a designed-form program shows no empty 80x25 window.
+- Tests: COB_FORMS_SCRIPT plays SET/CLICK/ENTER/CLOSE/EXPECT at each SP-FORM-WAIT;
+  tools/run-forms-tests.ps1 runs samples/forms (HELLOWIN = the template, DESIGNED, PROGFORM).

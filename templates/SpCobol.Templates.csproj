@@ -3,10 +3,10 @@
   <PropertyGroup>
     <PackageType>Template</PackageType>
     <PackageId>SpCobol.Templates</PackageId>
-    <Version>0.1.13</Version>
+    <Version>0.1.14</Version>
     <Title>SP COBOL project templates</Title>
     <Authors>SP COBOL</Authors>
-    <Description>Project templates for SP COBOL: COBOL programs with SCREEN SECTION screens, built for .NET.</Description>
+    <Description>Project templates for SP COBOL: COBOL programs with SCREEN SECTION screens, and COBOL Windows programs with forms laid out in the designer, built for .NET.</Description>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageProjectUrl>https://github.com/JohnSnape/sp-cobol</PackageProjectUrl>
     <PackageTags>COBOL;templates</PackageTags>
@@ -19,5 +19,6 @@
   </PropertyGroup>
   <ItemGroup>
     <Content Include="cobol-screen-app\**\*" Exclude="cobol-screen-app\**\bin\**;cobol-screen-app\**\obj\**" />
+    <Content Include="cobol-windows-app\**\*" Exclude="cobol-windows-app\**\bin\**;cobol-windows-app\**\obj\**" />
   </ItemGroup>
 </Project>

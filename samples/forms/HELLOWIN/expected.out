@@ -1,0 +1,4 @@
+PASS  Answer.Text = [HELLO, ADA!]
+PASS  Progress1.Value = [100]
+PASS  Answer.Text = [Please type your name first.]
+rc=0

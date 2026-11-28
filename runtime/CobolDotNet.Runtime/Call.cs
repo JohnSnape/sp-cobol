@@ -120,18 +120,40 @@ public static partial class Cob
 
     static Dictionary<string, MethodInfo> builtins;
 
+    static bool formsTried;
+
     static MethodInfo Builtin(string name)
     {
         if (builtins == null)
         {
             builtins = new Dictionary<string, MethodInfo>(StringComparer.OrdinalIgnoreCase);
-            foreach (var m in typeof(Cob).GetMethods(BindingFlags.Public | BindingFlags.Static))
-            {
-                var attr = m.GetCustomAttribute<CobolBuiltinAttribute>();
-                if (attr != null) builtins[attr.Name] = m;
-            }
+            AddBuiltins(typeof(Cob));
         }
-        return builtins.TryGetValue(name, out var b) ? b : null;
+        if (builtins.TryGetValue(name, out var b)) return b;
+        // SP-FORM-SHOW and the other form routines live in CobolDotNet.Forms (Windows only):
+        // load it the first time a name isn't found, if it's next to the program
+        if (!formsTried)
+        {
+            formsTried = true;
+            try
+            {
+                var forms = Assembly.Load("CobolDotNet.Forms");
+                foreach (var t in forms.GetTypes()) AddBuiltins(t);
+            }
+            catch (Exception) { }
+            if (builtins.TryGetValue(name, out b)) return b;
+        }
+        return null;
+    }
+
+    static void AddBuiltins(Type t)
+    {
+        builtins ??= new Dictionary<string, MethodInfo>(StringComparer.OrdinalIgnoreCase);
+        foreach (var m in t.GetMethods(BindingFlags.Public | BindingFlags.Static))
+        {
+            var attr = m.GetCustomAttribute<CobolBuiltinAttribute>();
+            if (attr != null) builtins[attr.Name] = m;
+        }
     }
 
     static Delegate ToDelegate(MethodInfo m)

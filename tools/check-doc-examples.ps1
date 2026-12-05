@@ -21,13 +21,16 @@
                     compile-error  the example shows an error message: cobc must refuse it
   docs-src\examples\copy\*.cpy are copied in beside every example (for COPY).
 #>
-param([switch]$Rebuild, [Parameter(ValueFromRemainingArguments = $true)][string[]]$Only)
+#  Another set of examples (the SP COBOL book's): -ExamplesDir <folder> -WorkDir <folder>.
+#  NAME.data\ beside NAME.cbl: files copied into the run folder first (files the program reads).
+[CmdletBinding(PositionalBinding = $false)]
+param([switch]$Rebuild, [string]$ExamplesDir, [string]$WorkDir, [Parameter(ValueFromRemainingArguments = $true)][string[]]$Only)
 
 $ErrorActionPreference = 'Stop'
 $proj    = Split-Path -Parent $PSScriptRoot
-$exDir   = Join-Path $proj 'docs-src\examples'
+$exDir   = if ($ExamplesDir) { (Resolve-Path $ExamplesDir).Path } else { Join-Path $proj 'docs-src\examples' }
 $outDir  = Join-Path $exDir 'output'
-$work    = 'D:\vcobol-build\docs-examples'
+$work    = if ($WorkDir) { $WorkDir } else { 'D:\vcobol-build\docs-examples' }
 $rtDir   = Join-Path $work '_runtime'
 $bash    = 'C:\msys64\usr\bin\bash.exe'
 New-Item -ItemType Directory -Force $outDir, $work | Out-Null
@@ -52,7 +55,10 @@ foreach ($n in $names) {
     Copy-Item (Join-Path $exDir "$n.cbl") $dir
     $copyDir = Join-Path $exDir 'copy'
     if (Test-Path $copyDir) { Get-ChildItem $copyDir -File | Copy-Item -Destination $dir }
-    $unix = '/d/vcobol-build/docs-examples/' + $n
+    $unix = '/' + $work.Substring(0, 1).ToLower() + $work.Substring(2).Replace('\', '/') + '/' + $n
+    $dataDir = Join-Path $exDir "$n.data"
+    New-Item -ItemType Directory (Join-Path $dir 'stockrun') | Out-Null
+    if (Test-Path $dataDir) { Get-ChildItem $dataDir -File | Copy-Item -Destination (Join-Path $dir 'stockrun') }
     $subDir = Join-Path $exDir "$n.sub"
     $subs = @(if (Test-Path $subDir) { Get-ChildItem $subDir -Filter *.cbl | ForEach-Object { Copy-Item $_.FullName $dir; $_.Name } })
     $subList = ($subs | ForEach-Object { " $_" }) -join ''
@@ -104,6 +110,7 @@ foreach ($n in $names) {
     $redir = if ($hasIn) { " < `"$inFile`"" } else { " < NUL" }
     $runDir = Join-Path $dir 'netrun'
     New-Item -ItemType Directory $runDir | Out-Null
+    if (Test-Path $dataDir) { Get-ChildItem $dataDir -File | Copy-Item -Destination $runDir }
     Push-Location $runDir
     cmd /v:on /c "dotnet `"$dir\net\bin\ex.dll`"$redir > `"$out`" 2>&1 & (echo !ERRORLEVEL!)> `"$rcFile`""
     Pop-Location
@@ -118,7 +125,7 @@ foreach ($n in $names) {
 
     # 2. stock GnuCOBOL 3.2, same folder layout
     $stdin = if ($hasIn) { " < ../$n.in" } else { " < /dev/null" }
-    $r = Invoke-Bash "source '/d/CALUDE CODE/visual-cobol/tools/stock-cobc-ml.sh'; cd $unix && mkdir stockrun && cobc -x $n.cbl$subList -o stock.exe && cd stockrun && ../stock.exe$stdin > ../stock.out 2>&1; echo `$? > ../stock.rc"
+    $r = Invoke-Bash "source '/d/CALUDE CODE/visual-cobol/tools/stock-cobc-ml.sh'; cd $unix && cobc -x $n.cbl$subList -o stock.exe && cd stockrun && ../stock.exe$stdin > ../stock.out 2>&1; echo `$? > ../stock.rc"
     if (-not (Test-Path (Join-Path $dir 'stock.rc'))) { $fail += "$n (stock GnuCOBOL can't compile it):`n$($r -join "`n")"; continue }
     $stockRc = (Get-Content (Join-Path $dir 'stock.rc') -TotalCount 1).Trim()
     $diffs = @()

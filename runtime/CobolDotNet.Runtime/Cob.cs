@@ -466,6 +466,16 @@ public static partial class Cob
 
         if (dstNum)
         {
+            if (!srcNum && !IsNational(st) && dt != TYPE_NUMERIC_FLOAT && dt != TYPE_NUMERIC_DOUBLE)
+            {
+                // libcob: straight into a DISPLAY item, else through a 76-digit DISPLAY temp
+                int sc = dst.attr.scale, dg = dst.attr.digits;
+                bool direct = dt == TYPE_NUMERIC_DISPLAY && sc >= 0 && sc <= dg;
+                var (tv, ts) = direct ? Num.AlnumToDisplay(src.Span, dg - sc, sc)
+                                      : Num.AlnumToDisplay(src.Span, 38, 38);
+                Num.Store(dst, tv, ts, 0);
+                return;
+            }
             var (v, s) = Num.Get(src);  // alphanumeric sources are parsed as text
             Num.Store(dst, v, s, 0);    // MOVE truncates, never rounds
             return;

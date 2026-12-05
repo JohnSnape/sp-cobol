@@ -734,3 +734,18 @@ TreeView and ContextMenuStrip map onto SP-PICK-LIST.
   created lazily so a designed-form program shows no empty 80x25 window.
 - Tests: COB_FORMS_SCRIPT plays SET/CLICK/ENTER/CLOSE/EXPECT at each SP-FORM-WAIT;
   tools/run-forms-tests.ps1 runs samples/forms (HELLOWIN = the template, DESIGNED, PROGFORM).
+
+## Text into numbers: MOVE and ACCEPT match libcob (2026-12-05)
+
+- Found while writing the SP COBOL book: `ACCEPT` into a numeric item read the whole typed line
+  leniently (`1234` into `9(3)` gave 234, `$12.00` gave 12.00), where GnuCOBOL 3.2 gives 123
+  and 0, and accept.html claimed the two behave the same.
+- Fixed to match GnuCOBOL exactly. The runtime keeps the GnuCOBOL behaviour, even though the
+  lenient version was arguably friendlier, because the docs and the book promise GnuCOBOL's.
+  - MOVE alphanumeric to numeric now ports cob_move_alphanum_to_display (Num.AlnumToDisplay):
+    leading sign only; spaces and the numeric separator skipped; any other non-digit, or a
+    second point, gives zero. A DISPLAY target is filled directly, so digits past its end are
+    ignored. Packed, binary and edited targets go through a 38.38 DISPLAY temp, as libcob does.
+    Floating-point targets keep the old parse.
+  - ACCEPT cuts the line to the item's length first when the target is USAGE DISPLAY numeric.
+- Test: samples/ACCEPTNUM (25 inputs). accept.html and move.html updated.

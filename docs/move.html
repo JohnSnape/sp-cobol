@@ -197,7 +197,7 @@ no partner are left alone.</p>
 <tr><td>numeric</td><td>numeric-edited</td><td>Value lined up and formatted for display.</td></tr>
 <tr><td>numeric-edited</td><td>numeric</td><td>De-editing: the number is read back out of the formatted text.</td></tr>
 <tr><td>numeric (integer)</td><td>alphanumeric</td><td>All the digits, leading zeros included, are copied as characters; the sign is dropped.</td></tr>
-<tr><td>alphanumeric</td><td>numeric</td><td>Allowed: the characters are taken as digits of a whole number. Only do this when the field holds digits.</td></tr>
+<tr><td>alphanumeric</td><td>numeric</td><td>Allowed: the text is read as a number, with an optional leading sign and a decimal point; spaces and commas are skipped. Any other character makes the value zero.</td></tr>
 <tr><td>group</td><td>anything</td><td>Byte copy, no conversion.</td></tr>
 <tr><td>anything</td><td>group</td><td>Byte copy, no conversion.</td></tr>
 <tr><td>figurative constant</td><td>anything</td><td>The whole field is filled (ZERO into a numeric field gives the value 0).</td></tr>

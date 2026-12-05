@@ -34,7 +34,14 @@ line. The line is then moved into the field the way <a href="move.html">MOVE</a>
 <li>Into an alphanumeric field (<code>PIC X</code>), text is placed from the left. A short line
 is padded with spaces; a long one is cut off on the right.</li>
 <li>Into a numeric field, the text is read as a number, so you can type <code>12.5</code> or
-<code>-42</code> and the decimal point and sign go where the PICTURE says.</li>
+<code>-42</code> and the decimal point and sign go where the PICTURE says. Spaces and commas
+are ignored. Any other character that is not a digit (a <code>$</code> or a letter, or a
+second decimal point) makes the value zero. A sign must come first: a minus typed after the
+number, as in <code>7.25-</code>, is not taken as a minus.</li>
+<li>A numeric field with ordinary <code>USAGE DISPLAY</code> takes only as many characters as it
+is long, before the number is read. For a <code>PIC 9(3)</code> field, typing <code>1234</code>
+gives 123, not 234. Check the length of what was typed, or use a bigger field, when the user
+could type too much.</li>
 <li>When there is no more input (end of file), an alphanumeric field is filled with spaces.</li>
 </ul>
 <p>Nothing you type is shown by the program itself; the console echoes it as you type. To print

@@ -153,6 +153,53 @@ internal static class Num
         return (neg ? -v : v, scale);
     }
 
+    /// <summary>
+    /// MOVE alphanumeric TO numeric, as libcob cob_move_alphanum_to_display does it: the
+    /// text is laid into a DISPLAY item of <paramref name="intDigits"/> integer and
+    /// <paramref name="scale"/> decimal digits. Leading spaces and one leading + or - are
+    /// skipped; extra integer digits are dropped from the left; digits past the item's end
+    /// are ignored. Any character other than a digit, a space, the numeric separator or a
+    /// single decimal point (met before the item is full) makes the result zero.
+    /// </summary>
+    internal static (BigInteger v, int scale) AlnumToDisplay(ReadOnlySpan<byte> s, int intDigits, int scale)
+    {
+        byte decPt = (byte)Cob.DecimalPoint, numSep = (byte)Cob.NumericSeparator;
+        int i = 0, e = s.Length;
+        while (i < e && IsSpace(s[i])) i++;
+        bool neg = false;
+        if (i < e && (s[i] == (byte)'+' || s[i] == (byte)'-')) neg = s[i++] == (byte)'-';
+
+        int count = 0;
+        for (int p = i; p < e && s[p] != decPt; p++)
+            if (s[p] >= (byte)'0' && s[p] <= (byte)'9') count++;
+
+        int total = intDigits + scale;
+        int pos = 0;                           // next digit position in the item
+        if (count < intDigits) pos = intDigits - count;
+        else
+            for (; count > intDigits; count--)
+            {
+                while (s[i] < (byte)'0' || s[i] > (byte)'9') i++;
+                i++;
+            }
+
+        var digits = new byte[total];
+        for (int k = 0; k < total; k++) digits[k] = (byte)'0';
+        int points = 0;
+        for (; i < e && pos < total; i++)
+        {
+            byte b = s[i];
+            if (b >= (byte)'0' && b <= (byte)'9') digits[pos++] = b;
+            else if (b == decPt) { if (points++ > 0) return (BigInteger.Zero, scale); }
+            else if (!(IsSpace(b) || b == numSep)) return (BigInteger.Zero, scale);
+        }
+        BigInteger v = BigInteger.Zero;
+        foreach (byte d in digits) v = v * 10 + (d - '0');
+        return (neg ? -v : v, scale);
+    }
+
+    static bool IsSpace(byte b) => b == (byte)' ' || (b >= 9 && b <= 13);
+
     // ---------------------------------------------------------------- encode
 
     /// <summary>Round or truncate (value, scale) to a new scale.</summary>

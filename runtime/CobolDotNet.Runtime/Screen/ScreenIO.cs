@@ -618,6 +618,8 @@ public static partial class Cob
         if (f == null) return;           // STOP "literal": wait for Enter, keep nothing
         if (IsNumericItem(f))
         {
+            // as libcob: a DISPLAY item takes only as many characters as it is long
+            if (f.Type == TYPE_NUMERIC_DISPLAY && line.Length > f.size) line = line.Substring(0, (int)f.size);
             var src = new CobField(line.Length, CobPtr.FromLatin1(line), new CobFieldAttr(TYPE_ALPHANUMERIC, 0, 0, 0, null));
             cob_move(src, f);
         }

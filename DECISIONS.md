@@ -749,3 +749,23 @@ TreeView and ContextMenuStrip map onto SP-PICK-LIST.
     Floating-point targets keep the old parse.
   - ACCEPT cuts the line to the item's length first when the target is USAGE DISPLAY numeric.
 - Test: samples/ACCEPTNUM (25 inputs). accept.html and move.html updated.
+
+## Invalid data in numeric items, and hints that read the line (2026-12-05)
+
+- Found while writing chapter 11 of the SP COBOL book.
+- A DISPLAY item holding characters that aren't digits now behaves exactly as in GnuCOBOL 3.2:
+  - Arithmetic takes each character's low four bits (COB_D2I), so "1O0" is 250. In the
+    embedded-sign position, a character whose high nibble is 0x70 is negative. Before, letters
+    were read as EBCDIC overpunches (O = 6), which GnuCOBOL does only with an EBCDIC-sign module.
+  - DISPLAY copies the stored characters (12A shows as 12A, not 121), as libcob's move to an
+    edited picture does. After the decimal point anything odd shows as 0, a minus shows only when
+    some digit isn't '0', and an invalid embedded sign byte is set to '0' in the item itself
+    (libcob's cob_get_sign_ascii side effect, kept for identical results).
+  - Test: samples/BADDIGIT.
+- Build hints now look at the source line, not just cobc's words:
+  - "'X' is not defined" after PERFORM / GO TO / THRU: a hint about paragraph names.
+  - 'ENDIF' and the like: the hyphen in END-IF.
+  - "syntax error, unexpected WORD" right after a level number: WORD is a reserved word.
+  - "invalid literal" on a line longer than 72, and "continuation character expected": how to
+    split a literal.
+  - "is not a numeric name" (ADD 1 TO a PIC X item) now gets the arithmetic hint.

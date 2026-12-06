@@ -19,6 +19,7 @@ public static partial class Cob
     static string[] Args = Array.Empty<string>();
 
     internal static char DecimalPoint => ModuleStack.Count > 0 ? ModuleStack.Peek().decimal_point : '.';
+    internal static bool EbcdicSign => ModuleStack.Count > 0 && ModuleStack.Peek().ebcdic_sign != 0;
     internal static char NumericSeparator => ModuleStack.Count > 0 ? ModuleStack.Peek().numeric_separator : ',';
     internal static char CurrencySymbol => ModuleStack.Count > 0 ? ModuleStack.Peek().currency_symbol : '$';
 

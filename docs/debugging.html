@@ -155,7 +155,11 @@ Studio's debugger, which lets you stop the program and look inside it, and extra
 COBOL file and line; double-click one to jump there. For the mistakes beginners make most
 often, the message ends with a plain-English hint after <code>--</code>, for example a
 syntax error suggests checking for a missing period, a misspelled word or code that starts
-before column 8.</p>
+before column 8. The hint looks at the line as well as the message: a name that isn't defined
+after <code>PERFORM</code> or <code>GO TO</code> gets a hint about paragraph names,
+<code>ENDIF</code> one about the hyphen in <code>END-IF</code>, a COBOL word used as a data
+name (<code>01 DATE</code>) says it is a reserved word, and a literal that runs past column 72
+says how to split it.</p>
 <p>When a running program stops with a fatal error (a file that isn't there, a CALL of a
 program that doesn't exist), the runtime prints GnuCOBOL's message and then a line starting
 <code>hint:</code> that says what to check. Set the environment variable

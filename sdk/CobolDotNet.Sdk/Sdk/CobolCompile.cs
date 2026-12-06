@@ -45,7 +45,52 @@ public class CobolCompile : Task
         ("PROGRAM-ID", "Every program starts with IDENTIFICATION DIVISION. and PROGRAM-ID. name."),
         ("is a reserved word", "That name is a COBOL reserved word; pick another name, for example add a prefix like WS-."),
         ("not numeric", "Arithmetic needs numeric items (PIC 9...)."),
+        ("is not a numeric name", "Arithmetic needs numeric items (PIC 9...). This item isn't numeric: calculate in a PIC 9 item, and MOVE the answer where it's needed."),
+        ("continuation character expected", "Code must end by column 72, and a literal (text in quotes) can't run past it. Split it into two literals joined with &, for example \"first part \" & \"second part\"."),
     };
+
+    static readonly Regex NotDefined = new Regex(@"^'(?<name>[^']+)' is not defined");
+    static readonly Regex Unexpected = new Regex(@"^syntax error, unexpected (?<tok>[A-Z][A-Z0-9-]*)\b");
+    static readonly Regex LevelThen = new Regex(@"^\s*\d{1,2}\s+(?<word>[A-Za-z0-9-]+)");
+    readonly Dictionary<string, string[]> sourceLines = new Dictionary<string, string[]>(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>The text of a source line, columns 8 to the end for fixed format; null if unknown.</summary>
+    string SourceLine(string file, int line)
+    {
+        if (!sourceLines.TryGetValue(file, out var lines))
+        {
+            try { lines = File.ReadAllLines(file); } catch { lines = null; }
+            sourceLines[file] = lines;
+        }
+        if (lines == null || line < 1 || line > lines.Length) return null;
+        return lines[line - 1];
+    }
+
+    /// <summary>A beginner's hint for a cobc message, using the source line where it helps.</summary>
+    string HintFor(string msg, string lineText)
+    {
+        string code = lineText == null ? null
+            : (lineText.Length > 7 ? lineText.Substring(7) : "").ToUpperInvariant();
+        var nd = NotDefined.Match(msg);
+        if (nd.Success)
+        {
+            string name = nd.Groups["name"].Value.ToUpperInvariant();
+            if (Regex.IsMatch(name, @"^END(IF|PERFORM|EVALUATE|READ|WRITE|COMPUTE|STRING|UNSTRING|SEARCH|ADD|SUBTRACT|MULTIPLY|DIVIDE|CALL|START|RETURN|REWRITE|DELETE|ACCEPT|DISPLAY)$"))
+                return "Scope terminators are written with a hyphen: END-" + name.Substring(3) + ".";
+            if (code != null && Regex.IsMatch(code, @"\b(PERFORM|GO\s+TO|GO|THRU|THROUGH)\s+(\S+\s+)?" + Regex.Escape(name) + @"(?![A-Z0-9-])"))
+                return "There is no paragraph or SECTION called " + name + " in the PROCEDURE DIVISION. Check its spelling against the paragraph's name.";
+        }
+        var un = Unexpected.Match(msg);
+        if (un.Success && code != null)
+        {
+            var lv = LevelThen.Match(code);
+            if (lv.Success && string.Equals(lv.Groups["word"].Value, un.Groups["tok"].Value, StringComparison.OrdinalIgnoreCase))
+                return un.Groups["tok"].Value + " is a COBOL reserved word, so it can't be a data name. Pick another name, for example WS-" + un.Groups["tok"].Value + ".";
+        }
+        if (msg.StartsWith("invalid literal", StringComparison.OrdinalIgnoreCase) && lineText != null && lineText.TrimEnd().Length > 72)
+            return Hints.First(h => h.Item1 == "continuation character expected").Item2;
+        return Hints.FirstOrDefault(h => msg.IndexOf(h.Item1, StringComparison.OrdinalIgnoreCase) >= 0).Item2;
+    }
 
     public override bool Execute()
     {
@@ -258,10 +303,11 @@ public class CobolCompile : Task
             string file = m.Groups["file"].Value;
             if (file == "cobc" || file.StartsWith("cobc")) file = source;
             if (!Path.IsPathRooted(file)) file = Path.Combine(Path.GetDirectoryName(source), file);
+            string compiled = file;
             if (original != null && string.Equals(Path.GetFullPath(file), Path.GetFullPath(source), StringComparison.OrdinalIgnoreCase)) file = original;
             int line = int.Parse(m.Groups["line"].Value);
             string msg = m.Groups["msg"].Value;
-            string hint = Hints.FirstOrDefault(h => msg.IndexOf(h.Item1, StringComparison.OrdinalIgnoreCase) >= 0).Item2;
+            string hint = HintFor(msg, SourceLine(compiled, line));
             string text = hint == null ? msg : msg + "  -- " + hint;
             switch (m.Groups["kind"].Value)
             {

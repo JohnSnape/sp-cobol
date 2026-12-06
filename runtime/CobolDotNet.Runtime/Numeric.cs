@@ -55,6 +55,20 @@ internal static class Num
         return b & 0x0F; // spaces and junk: low nibble, like the old compilers
     }
 
+    /// <summary>
+    /// The digit in an embedded-sign position when calculating, as libcob reads it
+    /// (cob_real_get_sign with adjust, then COB_D2I): a digit or a space is positive; any
+    /// other character is negative when its high four bits are 0x70 ('p'..'y', 'z', '{',
+    /// '}' ...), and its digit is its low four bits. With an EBCDIC-sign module the
+    /// '{' 'A'..'I' / '}' 'J'..'R' overpunches are read.
+    /// </summary>
+    static int SignPosDigit(byte b, out bool neg)
+    {
+        if (Cob.EbcdicSign) return SignedDigit(b, out neg);
+        neg = !(b >= (byte)'0' && b <= (byte)'9') && b != (byte)' ' && (b & 0xF0) == 0x70;
+        return b & 0x0F;
+    }
+
     static (BigInteger, int) GetDisplay(CobField f)
     {
         var s = f.Span;
@@ -75,12 +89,12 @@ internal static class Num
             int d;
             if (signed && !separate && i == (leading ? start : end - 1))
             {
-                d = SignedDigit(s[i], out bool n);
+                d = SignPosDigit(s[i], out bool n);
                 neg |= n;
             }
             else
             {
-                d = s[i] >= (byte)'0' && s[i] <= (byte)'9' ? s[i] - '0' : SignedDigit(s[i], out _);
+                d = s[i] & 0x0F;   // libcob COB_D2I: a non-digit counts as its low four bits
             }
             v = v * 10 + d;
         }
@@ -425,6 +439,52 @@ internal static class Num
         return body;
     }
 
+    /// <summary>
+    /// DISPLAY of a USAGE DISPLAY item, as libcob does it: the item is moved to an edited
+    /// picture (+)9...9(.9...9)(+), and cob_move_display_to_edited copies each stored
+    /// character as it is, so "12A" shows as 12A. After the decimal point anything that
+    /// isn't a digit , . + - / or B shows as 0. The sign is read the display way (only
+    /// 'p'..'y' are negative; a separate sign is negative when it is '-'), and a minus shows
+    /// only when some digit isn't '0'. An invalid embedded sign character is replaced by
+    /// '0' in the item itself, as libcob's cob_get_sign_ascii does. Null when the item's
+    /// length doesn't match its digits.
+    /// </summary>
+    static string PrettyDisplay(CobField f, int scale)
+    {
+        var s = f.Span;
+        int digits = f.attr.digits;
+        bool signed = f.Has(FLAG_HAVE_SIGN);
+        bool separate = signed && f.Has(FLAG_SIGN_SEPARATE);
+        bool leading = signed && f.Has(FLAG_SIGN_LEADING);
+        int start = separate && leading ? 1 : 0;
+        int end = separate && !leading ? s.Length - 1 : s.Length;
+        if (end - start != digits || Cob.EbcdicSign) return null;
+        bool neg = false;
+        if (separate) neg = s[leading ? 0 : s.Length - 1] == (byte)'-';
+        var c = new char[digits];
+        for (int i = start; i < end; i++)
+        {
+            byte b = s[i];
+            if (signed && !separate && i == (leading ? start : end - 1))
+            {
+                if (b >= (byte)'p' && b <= (byte)'y') { neg = true; b = (byte)(b - 0x40); }
+                else if (!(b >= (byte)'0' && b <= (byte)'9') && b != (byte)' ') { b = (byte)'0'; s[i] = b; }
+            }
+            c[i - start] = (char)b;
+        }
+        bool isZero = true;
+        foreach (char ch in c) if (ch != '0') { isZero = false; break; }
+        for (int k = digits - scale; k < digits; k++)
+            if (!(c[k] >= '0' && c[k] <= '9') && c[k] is not (',' or '.' or '+' or '-' or '/' or 'B')) c[k] = '0';
+        var text = new string(c);
+        string body = scale > 0
+            ? text.Substring(0, digits - scale) + Cob.DecimalPoint + text.Substring(digits - scale)
+            : text;
+        if (!signed) return body;
+        char sign = neg && !isZero ? '-' : '+';
+        return separate && !leading ? body + sign : sign + body;
+    }
+
     internal static string Pretty(CobField f)
     {
         // COMP-5 / native binary: the raw value, not cut to the PIC, padded to what the
@@ -437,6 +497,8 @@ internal static class Num
             var text = BigInteger.Abs(raw).ToString().PadLeft(width, '0');
             return f.Has(FLAG_HAVE_SIGN) ? (raw.Sign < 0 ? "-" : "+") + text : text;
         }
+        if (f.Type == TYPE_NUMERIC_DISPLAY && f.attr.scale >= 0 && f.attr.scale <= f.attr.digits
+            && PrettyDisplay(f, f.attr.scale) is string shown) return shown;
         var (v, scale) = Get(f);
         if (scale < 0 || scale > f.attr.digits) return PrettyScaled(f, v, scale);
         int digits = f.attr.digits;

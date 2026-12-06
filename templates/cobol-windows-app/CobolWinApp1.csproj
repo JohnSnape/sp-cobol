@@ -1,4 +1,4 @@
-<Project Sdk="CobolDotNet.Sdk/0.1.16">
+<Project Sdk="CobolDotNet.Sdk/0.1.17">
 
   <PropertyGroup>
     <!-- Forms: a Windows program. Lay out Form1 in the designer (double-click Form1.cs);

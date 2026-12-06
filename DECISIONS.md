@@ -791,3 +791,24 @@ TreeView and ContextMenuStrip map onto SP-PICK-LIST.
   RETURNING the answer goes only into SP-RESULT (RETURN-CODE stays 0, as GnuCOBOL's CALL ...
   RETURNING does); without it RETURN-CODE holds the answer and can become the exit code. The
   runtime is right; the page now says so. Found while writing book chapter 18.
+
+## CODE-SET, EBCDIC tables in the SDK, embedded SQL documented (2026-12-05)
+
+- Found while writing appendix E of the SP COBOL book.
+- The SDK package had no translation tables (*.ttbl), so `ALPHABET x IS EBCDIC` failed to
+  build in a real project ("can't open translation table 'default'"); the suites didn't see
+  it because they compile with the full GnuCOBOL tree. package-sdk.ps1 now copies *.ttbl.
+- FD ... CODE-SET IS alphabet: ported from libcob (cob_file code_set_read / sort_collating /
+  convert_field). READ translates sequential and line sequential records; WRITE and REWRITE
+  write a translated copy and leave the program's record alone; a line sequential record is
+  trimmed of trailing spaces before translating. Whole-record CODE-SET matches stock byte for
+  byte (samples/CODESET, sequential and line sequential tested).
+- CODE-SET ... FOR items: stock GnuCOBOL 3.2 writes the items untranslated (its shadow copy
+  is filled before the items are converted, and the items point into the real record), then
+  READ translates them, garbling the data. SP COBOL translates the named items on WRITE and
+  back on READ. codegen.c emits `new CobField[n]` / `new CobField(size, data, null)` for the
+  items in C# mode. Test: samples/CODESETF, expected output reviewed by hand (stock differs).
+- not-supported.html now says EXEC SQL / EXEC CICS aren't compiled (no precompiler).
+- Build hint: "continuation character expected" when the line before is 72 columns or less
+  means a literal with no closing quote, not one cut off at column 72; it now says so
+  (found by the book's appendix B, whose MSGQUOTE showed the column-72 hint on a short line).

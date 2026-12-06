@@ -26,7 +26,7 @@ Get-ChildItem "$stage\cobolrt" | Where-Object { $_.Name -notmatch '^CobolDotNet\
 # 2. compiler toolset
 Copy-Item 'D:\vcobol-cs\bin\cobc.exe', 'D:\vcobol-cs\bin\libcob-4.dll' "$stage\tools\bin"
 foreach ($d in 'libgmp-10.dll', 'libintl-8.dll', 'libiconv-2.dll', 'libwinpthread-1.dll') { Copy-Item (Join-Path $ucrt $d) "$stage\tools\bin" }
-Copy-Item "$tree\config\*.conf", "$tree\config\*.words" "$stage\tools\config" -ErrorAction SilentlyContinue
+Copy-Item "$tree\config\*.conf", "$tree\config\*.words", "$tree\config\*.ttbl" "$stage\tools\config" -ErrorAction SilentlyContinue   # .ttbl: ALPHABET ... IS EBCDIC
 Copy-Item "$tree\config\*.conf" "$stage\tools\config"
 Copy-Item "$tree\copy\*" "$stage\tools\copy"
 Copy-Item "$proj\runtime\copy\*.cpy" "$stage\tools\copy"   # SP COBOL's own copybooks (SPDIALOG)

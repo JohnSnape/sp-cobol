@@ -579,10 +579,22 @@ WRITE doesn't move the position, as the standard says</td></tr>
 <tr><td>A sequential WRITE to a RELATIVE file whose slot number doesn't fit the RELATIVE KEY
 (<a href="write.html">WRITE</a>)</td><td>status 00, the record is written and the key set to
 0</td><td>status 24, nothing written</td></tr>
+<tr><td><code>CODE-SET IS alphabet FOR item ...</code> in an FD (only some items in the
+file's code)</td><td>WRITE leaves the items untranslated, and READ then translates them,
+garbling the data</td><td>WRITE translates the items, READ translates them back</td></tr>
 <tr><td>The error message for a missing file</td><td>names the last environment variable it
 tried</td><td>names the ASSIGN value</td></tr>
 </table></div>
 </div>
+<p><b>CODE-SET.</b> <code>FD name CODE-SET IS alphabet-name</code>, with
+<code>ALPHABET alphabet-name IS EBCDIC</code> (or ASCII) in SPECIAL-NAMES, keeps a SEQUENTIAL
+or LINE SEQUENTIAL file in that code: WRITE and REWRITE translate the record on the way out
+(the program's record is left as it was) and READ translates it back, as GnuCOBOL 3.2 does.
+The compiler warns that CODE-SET is "unfinished", as GnuCOBOL's does; the warning doesn't
+stop the build. A LINE SEQUENTIAL record loses its trailing spaces before it is translated,
+and its line ends stay CR LF. Translating a whole record suits a file of text only: numbers
+in COMP or COMP-3 would be translated too, so for a record that mixes them name the text
+items with <code>FOR</code>.</p>
 <div class="warn">
 <p><b>INDEXED files use SP COBOL's own format.</b> GnuCOBOL keeps indexed files through an
 outside library (Berkeley DB or VBISAM); SP COBOL uses a simple one-file format of its own,

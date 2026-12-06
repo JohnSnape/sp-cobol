@@ -1,6 +1,6 @@
 title: Not supported
 summary: COBOL features SP COBOL does not support, and what to write instead.
-keywords: not supported not implemented PROCEDURE DIVISION RETURNING XML PARSE CALL RETURNING ADDRESS SET ENTRY program pointer CALL STATIC CODE IS limitation workaround
+keywords: not supported not implemented EXEC SQL EXEC CICS embedded SQL precompiler PROCEDURE DIVISION RETURNING XML PARSE CALL RETURNING ADDRESS SET ENTRY program pointer CALL STATIC CODE IS limitation workaround
 badge: not-supported
 ---
 <p>SP COBOL compiles the same language as GnuCOBOL 3.2. This page lists what it doesn't
@@ -60,6 +60,13 @@ SCREEN SECTION. See <a href="screen-section.html">SCREEN SECTION</a>.</div>
 <div class="note">INDEXED files work, but in SP COBOL's own file format, so they can't be
 read by GnuCOBOL programs (or the other way round). Sequential, line sequential and
 relative files are the same on disk in both. See <a href="files.html">Files</a>.</div>
+
+<h2>Embedded SQL and CICS</h2>
+<div class="bad"><b>EXEC SQL</b> and <b>EXEC CICS</b> blocks are not compiled: the build
+stops with "syntax error, unexpected Identifier" and "unknown statement 'EXEC'". On a
+mainframe, and with GnuCOBOL, a separate precompiler turns these blocks into CALLs before
+the COBOL compiler sees them; SP COBOL has no precompiler. Keep database work in a C# part
+of the project, or read and write the data as files.</div>
 
 <h2>Example: returning a result without RETURNING</h2>
 <!-- example NOTSUP1 -->

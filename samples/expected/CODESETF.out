@@ -1,0 +1,4 @@
+after WRITE [1234Acme]
+31 32 33 34 C1 83 94 85  
+[1234Acme]
+rc=0

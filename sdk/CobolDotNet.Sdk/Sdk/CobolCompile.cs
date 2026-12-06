@@ -67,8 +67,13 @@ public class CobolCompile : Task
     }
 
     /// <summary>A beginner's hint for a cobc message, using the source line where it helps.</summary>
-    string HintFor(string msg, string lineText)
+    string HintFor(string msg, string lineText, string prevLine = null)
     {
+        // "continuation character expected" is reported on the line after the open literal:
+        // a literal cut off at column 72 needs splitting; on a short line, it lacks its closing quote
+        if (msg.StartsWith("continuation character expected", StringComparison.OrdinalIgnoreCase)
+            && prevLine != null && prevLine.TrimEnd().Length <= 72)
+            return "A literal (text in quotes) on the line before has no closing quotation mark. Add the closing \" (or ') before the end of that line.";
         string code = lineText == null ? null
             : (lineText.Length > 7 ? lineText.Substring(7) : "").ToUpperInvariant();
         var nd = NotDefined.Match(msg);
@@ -310,7 +315,7 @@ public class CobolCompile : Task
             if (original != null && string.Equals(Path.GetFullPath(file), Path.GetFullPath(source), StringComparison.OrdinalIgnoreCase)) file = original;
             int line = int.Parse(m.Groups["line"].Value);
             string msg = m.Groups["msg"].Value;
-            string hint = HintFor(msg, SourceLine(compiled, line));
+            string hint = HintFor(msg, SourceLine(compiled, line), SourceLine(compiled, line - 1));
             string text = hint == null ? msg : msg + "  -- " + hint;
             switch (m.Groups["kind"].Value)
             {

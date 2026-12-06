@@ -57,6 +57,11 @@ public sealed class CobFile
     public CobLinage linorkeyptr;
     public int last_open_mode;
     public object sort_collating, code_set, code_set_items;
+    // CODE-SET (libcob): sort_collating is the table for WRITE / REWRITE, code_set_read the one
+    // for READ; with CODE-SET ... FOR, only the convert_field items are converted
+    public CobPtr code_set_read;
+    public int nconvert_fields;
+    public CobField[] convert_field;
     public int file_features;
 
     // ---- run-time state
@@ -459,9 +464,47 @@ public static partial class Cob
         AfterRead(f, fnstatus, ReadNext(f, read_opts), read_opts);
     }
 
+    // ------------------------------------------------------------ CODE-SET (libcob fileio.c)
+
+    /// <summary>The WRITE table of a file with CODE-SET, or null.</summary>
+    static CobPtr? CodeSetWrite(CobFile f) =>
+        f.organization != COB_ORG_SORT && f.sort_collating is CobPtr t && !t.IsNull ? t : null;
+
+    /// <summary>Translate the record's first len bytes (or only the CODE-SET ... FOR items).</summary>
+    static void CodeSetConvert(CobFile f, CobPtr table, long len)
+    {
+        var rec = f.record.data;
+        if (f.nconvert_fields > 0 && f.convert_field != null)
+        {
+            for (int ic = 0; ic < f.nconvert_fields && ic < f.convert_field.Length; ic++)
+            {
+                var cf = f.convert_field[ic];
+                if (cf == null || !ReferenceEquals(cf.data.Arr, rec.Arr)) continue;
+                long from = cf.data.Off - rec.Off, to = Math.Min(from + cf.size, len);
+                for (long p = Math.Max(from, 0); p < to; p++) rec[p] = table[rec[p]];
+            }
+        }
+        else
+            for (long p = 0; p < len; p++) rec[p] = table[rec[p]];
+    }
+
+    /// <summary>WRITE / REWRITE of a CODE-SET file: the record goes out translated, and the
+    /// program's record is left as it was (libcob writes from a converted copy).</summary>
+    static int WithCodeSet(CobFile f, Func<int> io)
+    {
+        if (CodeSetWrite(f) is not CobPtr table) return io();
+        if (f.organization == COB_ORG_LINE_SEQUENTIAL)
+            f.record.size = LineSeqSize(f);   // trailing spaces are dropped before translating
+        long len = f.record.size;
+        var saved = f.record.data.Span(len).ToArray();
+        CodeSetConvert(f, table, len);
+        try { return io(); }
+        finally { saved.CopyTo(f.record.data.Span(len)); }
+    }
+
     static int ReadNext(CobFile f, int read_opts) => f.organization switch
     {
-        COB_ORG_SEQUENTIAL => SequentialRead(f),
+        COB_ORG_SEQUENTIAL => SequentialReadCodeSet(f),
         COB_ORG_LINE_SEQUENTIAL => LineSeqRead(f),
         COB_ORG_RELATIVE => RelativeReadNext(f, read_opts),
         COB_ORG_INDEXED => f.idx.ReadNext(read_opts),
@@ -510,14 +553,14 @@ public static partial class Cob
         f.record.size = size;
 
         bool eop = false;
-        int st = f.organization switch
+        int st = WithCodeSet(f, () => f.organization switch
         {
             COB_ORG_SEQUENTIAL => SequentialWrite(f, opt),
             COB_ORG_LINE_SEQUENTIAL => LineSeqWrite(f, opt, check_eop != 0, out eop),
             COB_ORG_RELATIVE => RelativeWrite(f),
             COB_ORG_INDEXED => f.idx.Write(),
             _ => 30,
-        };
+        });
         f.lastOpWasWrite = true;
         SaveStatus(f, fnstatus, st, eop);
     }
@@ -542,14 +585,14 @@ public static partial class Cob
             if (size < f.record_min || size > f.record_max) { SaveStatus(f, fnstatus, 44); return; }
             if (size > rec.size) size = rec.size;
         }
-        int st = f.organization switch
+        int st = WithCodeSet(f, () => f.organization switch
         {
             COB_ORG_SEQUENTIAL => SequentialRewrite(f),
             COB_ORG_LINE_SEQUENTIAL => LineSeqRewrite(f, size),
             COB_ORG_RELATIVE => RelativeRewrite(f, size),
             COB_ORG_INDEXED => f.idx.Rewrite(size),
             _ => 30,
-        };
+        });
         SaveStatus(f, fnstatus, st);
     }
 
@@ -625,6 +668,14 @@ public static partial class Cob
             got += n;
         }
         return got;
+    }
+
+    static int SequentialReadCodeSet(CobFile f)
+    {
+        int st = SequentialRead(f);
+        if (st < 10 && CodeSetWrite(f) != null && !f.code_set_read.IsNull)
+            CodeSetConvert(f, f.code_set_read, f.record.size);
+        return st;
     }
 
     static int SequentialRead(CobFile f)
@@ -716,6 +767,7 @@ public static partial class Cob
         var data = f.record.data;
         int i = 0, sts = 0;
         bool any = false;
+        bool codeSet = CodeSetWrite(f) != null && !f.code_set_read.IsNull;
         long dataEnd = start;
         while (true)
         {
@@ -735,7 +787,9 @@ public static partial class Cob
                 if (nx < 0) { dataEnd = fs.Position - 1; break; }
             }
             else if (n == '\n') { dataEnd = fs.Position - 1; break; }
-            if (LsValidate && f.flag_line_adv == 0 && n < 0x20 && !LsAllowedControl((byte)n)) sts = 9;
+            // CODE-SET for the whole record: each byte is translated before it's checked
+            if (codeSet && f.nconvert_fields == 0) n = f.code_set_read[n];
+            if (LsValidate && f.flag_line_adv == 0 && f.nconvert_fields == 0 && n < 0x20 && !LsAllowedControl((byte)n)) sts = 9;
             if (i < max)
             {
                 data[i++] = (byte)n;
@@ -754,6 +808,14 @@ public static partial class Cob
                 }
             }
             else if (!LsSplit) sts = 4;
+        }
+        // CODE-SET ... FOR: only those items are translated, and then checked
+        if (codeSet && f.nconvert_fields > 0)
+        {
+            CodeSetConvert(f, f.code_set_read, i);
+            if (LsValidate && f.flag_line_adv == 0)
+                for (int k = 0; k < i; k++)
+                    if (data[k] < 0x20 && !LsAllowedControl(data[k])) sts = 9;
         }
         for (int k = i; k < max; k++) data[k] = (byte)' ';
         f.record.size = i;

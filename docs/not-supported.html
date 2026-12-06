@@ -184,6 +184,13 @@ SCREEN SECTION. See <a href="screen-section.html">SCREEN SECTION</a>.</div>
 read by GnuCOBOL programs (or the other way round). Sequential, line sequential and
 relative files are the same on disk in both. See <a href="files.html">Files</a>.</div>
 
+<h2>Embedded SQL and CICS</h2>
+<div class="bad"><b>EXEC SQL</b> and <b>EXEC CICS</b> blocks are not compiled: the build
+stops with "syntax error, unexpected Identifier" and "unknown statement 'EXEC'". On a
+mainframe, and with GnuCOBOL, a separate precompiler turns these blocks into CALLs before
+the COBOL compiler sees them; SP COBOL has no precompiler. Keep database work in a C# part
+of the project, or read and write the data as files.</div>
+
 <h2>Example: returning a result without RETURNING</h2>
 <figure class="example"><figcaption><span>Example</span> <a href="examples/NOTSUP1.cbl" download>NOTSUP1.cbl</a></figcaption>
 <pre class="cobol"><code><span class="seq">000010</span> <span class="kw">IDENTIFICATION</span> <span class="kw">DIVISION</span>.

@@ -9767,14 +9767,25 @@ output_file_initialization (struct cb_file *f)
 			unsigned int i = 0;
 			struct cb_list	*l;
 			output_line ("%s%s->nconvert_fields = %u;", CB_PREFIX_FILE, f->cname, items);
+			if (cb_flag_csharp) {
+				/* C#: an array of CobField objects, each made with its size and data */
+				output_line ("%s%s->convert_field = new CobField[%u];",
+					CB_PREFIX_FILE, f->cname, items);
+			} else {
 			output_line ("%s%s->convert_field = cob_malloc (sizeof (struct __cob_field) * %u);",
 				CB_PREFIX_FILE, f->cname, items);
+			}
 			for (l = f->code_set_items; l; l = CB_LIST (l->chain)) {
 				output_prefix ();
+				if (cb_flag_csharp) {
+					output ("%s%s->convert_field[%u] = new CobField (%d, ",
+						CB_PREFIX_FILE, f->cname, i++, CB_FIELD_PTR (l->value)->size);
+				} else {
 				output ("COB_SET_FLD (%s%s->convert_field[%u], %d, ",
 					CB_PREFIX_FILE, f->cname, i++, CB_FIELD_PTR (l->value)->size);
+				}
 				output_data (l->value);
-				output (", NULL );");
+				output (cb_flag_csharp ? ", null);" : ", NULL );");
 				output_newline ();
 				if (!l->chain) {
 					break;

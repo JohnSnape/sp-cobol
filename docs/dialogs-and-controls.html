@@ -152,8 +152,11 @@ CALL "<var>routine-name</var>" USING <var>argument-1</var> [ <var>argument-2</va
 <h2>What it does</h2>
 
 <h3>The answer</h3>
-<p>Every routine sets RETURN-CODE. <code>RETURNING SP-RESULT</code> copies it into the
-SPDIALOG copybook's field, which has a plain-English 88-level for each answer:</p>
+<p>Every routine returns a code for the answer. With <code>RETURNING SP-RESULT</code> the code
+goes into the SPDIALOG copybook's field and RETURN-CODE is left alone, as with any
+<code>CALL ... RETURNING</code>. Without RETURNING the code goes into RETURN-CODE, and if nothing
+resets it, it becomes the program's exit code (2 after Cancel). So use RETURNING SP-RESULT
+whenever the answer can be Cancel. SP-RESULT has a plain-English 88-level for each answer:</p>
 <div class="table-wrap"><table>
 <thead><tr><th>Code</th><th>88-level</th><th>Meaning</th></tr></thead>
 <tbody>

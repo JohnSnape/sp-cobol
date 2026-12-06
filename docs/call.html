@@ -306,7 +306,7 @@ GLOBAL.</p>
 <span class="seq">000070</span>     <span class="kw">STOP</span> <span class="kw">RUN</span>.</code></pre>
 <div class="out-label">Output</div><pre class="output">CALLING A PROGRAM THAT ISN&#39;T THERE
 libcob: error: module &#39;PAYROLL&#39; not found
-  hint: No program has PROGRAM-ID PAYROLL. Check the spelling, and that PAYROLL.cbl is part of this project. Use CALL ... ON EXCEPTION to handle a missing program yourself.</pre>
+  hint: There is no program PAYROLL that can be called from here. Check the spelling, and that PAYROLL.cbl is part of this project. If PAYROLL is nested inside another program, only its parent can call it unless it says IS COMMON. Use CALL ... ON EXCEPTION to handle a missing program yourself.</pre>
 </figure>
 <p>Without ON EXCEPTION, the run stops at the CALL with exit code 1. The first message line is
 the same as GnuCOBOL's; the <code>hint:</code> line is SP COBOL's addition.</p>

@@ -25,7 +25,12 @@ public sealed class FormsRenderer : IScreenRenderer, IDialogRenderer, IProgressR
     readonly ScreenForm form;
 
     /// <summary>CALL "SP-..." dialogs: the real Windows ones, owned by the program's window.</summary>
-    public int ShowDialog(DialogRequest r) => WinUi.Invoke(() => WinDialogs.Show(Owner(), r));
+    /// <summary>True under the forms test script (COB_FORMS_SCRIPT): nothing may wait for a person.</summary>
+    internal static bool Scripted => !string.IsNullOrEmpty(Environment.GetEnvironmentVariable("COB_FORMS_SCRIPT"));
+
+    public int ShowDialog(DialogRequest r) => Scripted
+        ? throw new CobRuntimeException($"a {r.Kind} dialog can't be shown while the forms test script (COB_FORMS_SCRIPT) runs: test dialogs in a console program with COB_SCREEN=script")
+        : WinUi.Invoke(() => WinDialogs.Show(Owner(), r));
 
     bool shown;
 
@@ -191,6 +196,13 @@ public static class FormsHost
         catch (Exception ex)
         {
             var inner = ex is AggregateException ag && ag.InnerException != null ? ag.InnerException : ex;
+            if (FormsRenderer.Scripted)
+            {
+                // a scripted test run: never leave a box waiting on the desktop
+                Console.Out.Flush();
+                Console.Error.WriteLine($"{title} stopped with an error: {inner.Message}");
+                Environment.Exit(1);
+            }
             MessageBox.Show(inner.Message, $"{title} stopped with an error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             Environment.Exit(1);
         }

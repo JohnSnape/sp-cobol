@@ -195,6 +195,17 @@ public static partial class Cob
         return (ScreenText(tmp), null);
     }
 
+    /// <summary>An edited picture that can show a sign: + - CR or DB (ZZ9 can't, so -5 would become 5).</summary>
+    static bool EditedHasSign(CobField f)
+    {
+        foreach (var p in f.attr.pic ?? Array.Empty<CobPicSymbol>())
+        {
+            if (p.symbol == '\0') break;
+            if (p.symbol is '+' or '-' or 'C' or 'D') return true;
+        }
+        return false;
+    }
+
     /// <summary>What the user typed as a number (value, scale), or a plain-English problem.</summary>
     static string ParseTyped(CobField f, string typed, out BigInteger v, out int scale)
     {
@@ -221,7 +232,7 @@ public static partial class Cob
 
         (v, scale) = Num.ParseText(Encoding.Latin1.GetBytes(sb.ToString()));
         if (neg) v = -v;
-        if (v < 0 && !f.Has(FLAG_HAVE_SIGN) && f.Type != TYPE_NUMERIC_EDITED)
+        if (v < 0 && !f.Has(FLAG_HAVE_SIGN) && !(f.Type == TYPE_NUMERIC_EDITED && EditedHasSign(f)))
             return "This field can't hold a negative number.";
         int fs = f.attr.scale, fd = f.attr.digits;
         if (scale > fs && fs >= 0)

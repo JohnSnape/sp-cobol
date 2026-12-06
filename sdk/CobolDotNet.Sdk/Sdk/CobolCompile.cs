@@ -75,6 +75,9 @@ public class CobolCompile : Task
         if (nd.Success)
         {
             string name = nd.Groups["name"].Value.ToUpperInvariant();
+            if (lineText != null && lineText.TrimEnd().Length > 72 && code.Length >= 65
+                && code.Substring(0, 65).TrimEnd().EndsWith(nd.Groups["name"].Value, StringComparison.OrdinalIgnoreCase))
+                return "This line runs past column 72, so the compiler saw only the start of the name. Split the line so the whole name fits by column 72.";
             if (Regex.IsMatch(name, @"^END(IF|PERFORM|EVALUATE|READ|WRITE|COMPUTE|STRING|UNSTRING|SEARCH|ADD|SUBTRACT|MULTIPLY|DIVIDE|CALL|START|RETURN|REWRITE|DELETE|ACCEPT|DISPLAY)$"))
                 return "Scope terminators are written with a hyphen: END-" + name.Substring(3) + ".";
             if (code != null && Regex.IsMatch(code, @"\b(PERFORM|GO\s+TO|GO|THRU|THROUGH)\s+(\S+\s+)?" + Regex.Escape(name) + @"(?![A-Z0-9-])"))

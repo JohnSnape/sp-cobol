@@ -199,7 +199,7 @@ public static partial class Cob
         Out.Flush();
         Err.Write(Latin1Bytes($"libcob: error: {resolveError}\n"));
         if (Environment.GetEnvironmentVariable("COB_NO_HINTS") != "1")
-            Err.Write(Latin1Bytes($"  hint: No program has PROGRAM-ID {name}. Check the spelling, and that {name}.cbl is part of this project. Use CALL ... ON EXCEPTION to handle a missing program yourself.\n"));
+            Err.Write(Latin1Bytes($"  hint: There is no program {name} that can be called from here. Check the spelling, and that {name}.cbl is part of this project. If {name} is nested inside another program, only its parent can call it unless it says IS COMMON. Use CALL ... ON EXCEPTION to handle a missing program yourself.\n"));
         CloseAllFiles();
         ScreenShutdown();
         Err.Flush();

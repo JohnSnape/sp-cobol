@@ -769,3 +769,25 @@ TreeView and ContextMenuStrip map onto SP-PICK-LIST.
   - "invalid literal" on a line longer than 72, and "continuation character expected": how to
     split a literal.
   - "is not a numeric name" (ADD 1 TO a PIC X item) now gets the arithmetic hint.
+
+## Forms tests never show a box; edited sign pictures; more hints (2026-12-05)
+
+- [USER] Running the forms tests put message boxes on the desktop ("WINCODE stopped with an
+  error / forms script: no control named Form1"). Tests must never show anything on screen.
+  - While COB_FORMS_SCRIPT is set, FormsHost writes an unhandled error to standard error and
+    exits with code 1 instead of showing a message box.
+  - SP-MESSAGE and the other dialogs stop the program with an error under COB_FORMS_SCRIPT,
+    rather than open a window a test can't answer. Dialogs are tested in console programs
+    with COB_SCREEN=script, which never shows a window either.
+- A screen field with a sign in its edited picture (-ZZ9, +ZZ9, ZZ9CR, ZZ9DB) now takes a
+  negative number even though the receiving item is unsigned only through the picture.
+  Before, it said "This field can't hold a negative number." Test: samples/SCRNEG.
+- Build hint: "'X' is not defined" where the line runs past column 72 and the name is cut off
+  there: the hint says the compiler saw only the start of the name.
+- Runtime hint for "module 'X' not found": also names a nested program that isn't IS COMMON,
+  which can't be called from a sibling. The runtime doesn't know at that point whether such a
+  program exists, so the hint names the case instead of claiming no program X exists.
+- dialogs-and-controls.html said RETURNING SP-RESULT "copies" RETURN-CODE. It doesn't: with
+  RETURNING the answer goes only into SP-RESULT (RETURN-CODE stays 0, as GnuCOBOL's CALL ...
+  RETURNING does); without it RETURN-CODE holds the answer and can become the exit code. The
+  runtime is right; the page now says so. Found while writing book chapter 18.
